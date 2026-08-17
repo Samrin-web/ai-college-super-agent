@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="midnight">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,24 +13,24 @@
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
 <body>
-    <!-- Ambient Dynamic Background Glows -->
+    <!-- Ambient Dynamic Background Glow Orbs -->
     <div class="ambient-glow glow-1"></div>
     <div class="ambient-glow glow-2"></div>
     <div class="ambient-glow glow-3"></div>
 
     <div class="app-container">
 
-        <!-- Top Header Navigation -->
+        <!-- Top Navigation Bar -->
         <header class="top-nav">
             <div class="brand">
                 <div class="logo-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                         <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
                     </svg>
                 </div>
                 <div class="brand-text">
                     <span class="brand-title">CollegeSuper<span class="gradient-text">Agent</span></span>
-                    <span class="brand-badge">Multi-Agent RAG v2.0</span>
+                    <span class="brand-badge">v2.5 Enterprise AI</span>
                 </div>
             </div>
 
@@ -44,13 +44,7 @@
 
                 <div class="net-links">
                     <svg width="60" height="20" viewBox="0 0 60 20">
-                        <line x1="0" y1="10" x2="60" y2="10" stroke="url(#line-grad)" stroke-width="2" stroke-dasharray="4 3"/>
-                        <defs>
-                            <linearGradient id="line-grad" x1="0" y1="0" x2="1" y2="0">
-                                <stop offset="0%" stop-color="#38BDF8"/>
-                                <stop offset="100%" stop-color="#8B5CF6"/>
-                            </linearGradient>
-                        </defs>
+                        <line x1="0" y1="10" x2="60" y2="10" stroke="var(--agent-coordinator)" stroke-width="2" stroke-dasharray="5 3" class="animated-dash"/>
                     </svg>
                 </div>
 
@@ -70,14 +64,24 @@
                 </div>
             </div>
 
-            <!-- User Profile Chip -->
-            <div class="user-profile">
-                <div class="avatar-ring">
-                    <div class="avatar">AM</div>
+            <!-- Right Nav Tools: Theme Switcher + User Profile -->
+            <div class="nav-right-tools">
+                <!-- Theme Switcher Pill -->
+                <div class="theme-switcher">
+                    <button class="theme-btn active" data-set-theme="midnight" title="Midnight Obsidian">🌌</button>
+                    <button class="theme-btn" data-set-theme="cyberpunk" title="Cyber Violet">⚡</button>
+                    <button class="theme-btn" data-set-theme="emerald" title="Emerald Bio-Tech">🌿</button>
+                    <button class="theme-btn" data-set-theme="light" title="Light Studio">☀️</button>
                 </div>
-                <div class="user-info">
-                    <span class="user-name">Alex Morgan</span>
-                    <span class="user-subtext">B.Tech CSE • Sem 5</span>
+
+                <div class="user-profile">
+                    <div class="avatar-ring">
+                        <div class="avatar">AM</div>
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name">Alex Morgan</span>
+                        <span class="user-subtext">B.Tech CSE • Sem 5</span>
+                    </div>
                 </div>
             </div>
         </header>
@@ -97,7 +101,7 @@
                         </div>
                         <span class="badge badge-cyan" id="doc-count-badge">4 Files</span>
                     </div>
-                    <p class="card-desc">Indexed college notes, syllabus, timetables & exam notices.</p>
+                    <p class="card-desc">Indexed syllabus, notes, timetable & exam notices.</p>
                     
                     <div class="upload-zone" id="upload-zone">
                         <input type="file" id="file-input" accept=".txt,.json,.md,.csv" multiple hidden>
@@ -107,7 +111,7 @@
                             </svg>
                         </div>
                         <div class="upload-text">
-                            <span>Upload Document / Notes</span>
+                            <span>Upload Notes / Syllabus</span>
                             <small>TXT, MD, JSON supported</small>
                         </div>
                     </div>
@@ -122,7 +126,7 @@
                     <div class="card-header">
                         <div class="title-with-icon">
                             <span class="header-icon">🎯</span>
-                            <h3>Bunk & Target Predictor</h3>
+                            <h3>Bunk & Target Calculator</h3>
                         </div>
                     </div>
 
@@ -134,7 +138,7 @@
 
                         <div class="slider-box">
                             <div class="slider-header">
-                                <span>Attend Future Classes</span>
+                                <span>Future Classes Attended</span>
                                 <span id="attend-val" class="counter-badge attend-badge">+0</span>
                             </div>
                             <input type="range" id="attend-slider" min="0" max="20" value="0">
@@ -142,7 +146,7 @@
 
                         <div class="slider-box">
                             <div class="slider-header">
-                                <span>Miss / Bunk Future Classes</span>
+                                <span>Future Classes Bunked</span>
                                 <span id="miss-val" class="counter-badge miss-badge">-0</span>
                             </div>
                             <input type="range" id="miss-slider" min="0" max="20" value="0">
@@ -167,26 +171,26 @@
                         <span>Multi-Agent Live Orchestrator</span>
                     </div>
                     <div class="system-status">
-                        <span class="status-pill"><span class="tiny-dot green"></span> RAG Engine Ready</span>
+                        <span class="status-pill"><span class="tiny-dot green"></span> Client RAG Vector Index Active</span>
                     </div>
                 </div>
 
                 <!-- Chat Scroll Window -->
                 <div class="chat-messages" id="chat-messages">
                     
-                    <!-- Futuristic Welcome Card -->
+                    <!-- Hero Welcome Banner -->
                     <div class="hero-welcome">
                         <div class="hero-glow-bg"></div>
                         <div class="hero-content">
-                            <div class="hero-badge">⚡ AI Academic Copilot</div>
-                            <h2>Ask your College Super Agent anything</h2>
-                            <p>Upload your college syllabus, notes, or attendance logs. Our AI Coordinator delegates tasks across specialized agents to solve your academic queries in seconds.</p>
+                            <div class="hero-badge">⚡ Multi-Agent Academic Intelligence</div>
+                            <h2>What can your agents solve today?</h2>
+                            <p>Ask anything about your attendance target, exam schedules, or daily study agenda. The AI Coordinator coordinates with specialized Attendance, Study, and Exam sub-agents in real-time.</p>
 
                             <div class="prompt-grid">
                                 <button class="prompt-card-btn" data-query="Can I reach 75% attendance?">
                                     <div class="btn-icon">📊</div>
                                     <div class="btn-text">
-                                        <strong>Attendance Target Check</strong>
+                                        <strong>75% Attendance Check</strong>
                                         <span>"Can I reach 75% attendance?"</span>
                                     </div>
                                 </button>
@@ -210,7 +214,7 @@
                                 <button class="prompt-card-btn" data-query="Which subjects am I weak in?">
                                     <div class="btn-icon">🔍</div>
                                     <div class="btn-text">
-                                        <strong>Weakness Diagnosis</strong>
+                                        <strong>Subject Weakness Diagnosis</strong>
                                         <span>"Which subjects am I weak in?"</span>
                                     </div>
                                 </button>
@@ -227,7 +231,7 @@
                             <span class="terminal-dots">
                                 <span></span><span></span><span></span>
                             </span>
-                            <span>Agent Execution & Thought Stream</span>
+                            <span>Agent Reasoning Stream</span>
                         </div>
                         <span class="spinner-ring"></span>
                     </div>
@@ -237,7 +241,7 @@
                 <!-- Floating Chat Input Bar -->
                 <form class="chat-input-bar" id="chat-form">
                     <div class="input-wrapper">
-                        <input type="text" id="chat-input" placeholder="Ask a question (e.g. 'Can I miss tomorrow's Networks lab?')..." autocomplete="off">
+                        <input type="text" id="chat-input" placeholder="Ask your agents (e.g. 'Can I miss Friday's Operating Systems lecture?')..." autocomplete="off">
                         <button type="submit" class="send-action-btn" id="send-btn">
                             <span>Execute</span>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -257,7 +261,7 @@
                     <div class="card-header">
                         <div class="title-with-icon">
                             <span class="header-icon">📈</span>
-                            <h3>Attendance Matrix</h3>
+                            <h3>Attendance Health</h3>
                         </div>
                     </div>
 

@@ -31,6 +31,7 @@ class App {
 
         // Attach Event Listeners
         this.attachEventListeners();
+        this.initThemeSwitcher();
     }
 
     bindElements() {
@@ -109,6 +110,19 @@ class App {
         this.missSlider.addEventListener('input', () => {
             this.missVal.textContent = `-${this.missSlider.value}`;
             this.updatePredictor();
+        });
+    }
+
+    initThemeSwitcher() {
+        const themeBtns = document.querySelectorAll('.theme-btn');
+        themeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const theme = btn.getAttribute('data-set-theme');
+                document.documentElement.setAttribute('data-theme', theme);
+                
+                themeBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
         });
     }
 
