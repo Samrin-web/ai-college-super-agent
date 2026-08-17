@@ -1,15 +1,15 @@
 /**
- * AI College Super Agent - Real Student Attendance Profile & Data Vault
+ * AI College Super Agent - Real Student Profile & Data Vault
  */
 
 export const INITIAL_STUDENT_PROFILE = {
-    name: "Shaik",
-    major: "B.Tech Computer Science & AI",
+    name: "Shaik Samreen Sufiya",
+    major: "B.Tech CSE (AI)",
     semester: 3,
     college: "Tech University",
     targetAttendance: 75,
 
-    // Real User Subject-wise Attendance Data (12 Subjects)
+    // Real Student Subject-wise Attendance Data (12 Subjects)
     attendance: [
         {
             code: "APPTITUDE",

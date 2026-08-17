@@ -8,14 +8,14 @@ import { MultiAgentSystem } from './agents.js';
 
 class App {
     constructor() {
-        // Automatically sync initial profile if not customized by user
+        // Automatically sync student profile with latest Shaik Samreen Sufiya data
         const savedProfile = localStorage.getItem('college_super_agent_profile');
         if (savedProfile) {
             try {
                 this.studentProfile = JSON.parse(savedProfile);
-                // If saved profile has less than 12 subjects, update to latest profile
-                if (!this.studentProfile.attendance || this.studentProfile.attendance.length < 12) {
-                    this.studentProfile = JSON.parse(JSON.stringify(INITIAL_STUDENT_PROFILE));
+                if (this.studentProfile.name !== "Shaik Samreen Sufiya") {
+                    this.studentProfile.name = "Shaik Samreen Sufiya";
+                    this.studentProfile.major = "B.Tech CSE (AI)";
                     localStorage.setItem('college_super_agent_profile', JSON.stringify(this.studentProfile));
                 }
             } catch(e) {
@@ -296,7 +296,7 @@ class App {
 
         this.profileModal.classList.add('hidden');
 
-        this.appendAgentMessage(`✅ **Attendance Profile Updated!** Target threshold set to **${this.studentProfile.targetAttendance}%**. All 12 subjects re-indexed.`);
+        this.appendAgentMessage(`✅ **Profile & Attendance Details Updated!** Welcome, **${this.studentProfile.name}**. RAG Engine & agents re-indexed with your custom details.`);
     }
 
     renderHeaderUserInfo() {
@@ -304,8 +304,9 @@ class App {
         this.headerUserSubtext.textContent = `${this.studentProfile.major} • Sem ${this.studentProfile.semester}`;
         
         // Initials avatar
-        const initials = this.studentProfile.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
-        this.headerAvatarText.textContent = initials || "SK";
+        const parts = this.studentProfile.name.split(' ');
+        const initials = parts.length >= 2 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : parts[0].substring(0, 2).toUpperCase();
+        this.headerAvatarText.textContent = initials || "SS";
     }
 
     /**
