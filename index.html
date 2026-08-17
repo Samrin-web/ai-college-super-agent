@@ -3,150 +3,216 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI College Super Agent — Multi-Agent Academic Intelligence</title>
+    <title>AI College Super Agent — Academic Intelligence Platform</title>
     <link rel="stylesheet" href="style.css">
-    <!-- Google Fonts -->
+    <!-- Google Fonts: Plus Jakarta Sans, Inter, JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <!-- Marked.js for rendering markdown in responses -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Marked.js for rendering Markdown -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
 <body>
+    <!-- Ambient Dynamic Background Glows -->
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+    <div class="ambient-glow glow-3"></div>
+
     <div class="app-container">
 
-        <!-- Top Navigation Bar -->
+        <!-- Top Header Navigation -->
         <header class="top-nav">
             <div class="brand">
                 <div class="logo-icon">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                         <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
                     </svg>
                 </div>
                 <div class="brand-text">
-                    <span class="brand-title">CollegeSuperAgent</span>
-                    <span class="brand-badge">Multi-Agent RAG</span>
+                    <span class="brand-title">CollegeSuper<span class="gradient-text">Agent</span></span>
+                    <span class="brand-badge">Multi-Agent RAG v2.0</span>
                 </div>
             </div>
 
-            <div class="agent-status-bar">
-                <div class="status-node coordinator-node active" id="node-coordinator">
-                    <span class="status-dot"></span> Coordinator
+            <!-- Agent Network Visual Topology Header -->
+            <div class="agent-network-banner">
+                <div class="net-node coordinator" id="node-coordinator">
+                    <span class="node-pulse"></span>
+                    <span class="node-icon">🧠</span>
+                    <span class="node-name">AI Coordinator</span>
                 </div>
-                <span class="status-arrow">→</span>
-                <div class="status-node sub-node" id="node-attendance">
-                    <span class="status-dot"></span> Attendance
+
+                <div class="net-links">
+                    <svg width="60" height="20" viewBox="0 0 60 20">
+                        <line x1="0" y1="10" x2="60" y2="10" stroke="url(#line-grad)" stroke-width="2" stroke-dasharray="4 3"/>
+                        <defs>
+                            <linearGradient id="line-grad" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#38BDF8"/>
+                                <stop offset="100%" stop-color="#8B5CF6"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
                 </div>
-                <div class="status-node sub-node" id="node-study">
-                    <span class="status-dot"></span> Study Planner
-                </div>
-                <div class="status-node sub-node" id="node-exam">
-                    <span class="status-dot"></span> Exam Radar
+
+                <div class="sub-nodes">
+                    <div class="net-node att" id="node-attendance">
+                        <span class="node-dot"></span>
+                        <span>Attendance Agent</span>
+                    </div>
+                    <div class="net-node study" id="node-study">
+                        <span class="node-dot"></span>
+                        <span>Study Agent</span>
+                    </div>
+                    <div class="net-node exam" id="node-exam">
+                        <span class="node-dot"></span>
+                        <span>Exam Agent</span>
+                    </div>
                 </div>
             </div>
 
+            <!-- User Profile Chip -->
             <div class="user-profile">
-                <div class="avatar">AM</div>
+                <div class="avatar-ring">
+                    <div class="avatar">AM</div>
+                </div>
                 <div class="user-info">
-                    <span class="user-name" id="user-name-display">Alex Morgan</span>
+                    <span class="user-name">Alex Morgan</span>
                     <span class="user-subtext">B.Tech CSE • Sem 5</span>
                 </div>
             </div>
         </header>
 
-        <!-- Main Layout Grid -->
+        <!-- Main Workspace Grid -->
         <main class="main-layout">
 
-            <!-- Sidebar: Document Vault & Interactive Bunk Calculator -->
+            <!-- Sidebar Left: Document Vault & Interactive Bunk Calculator -->
             <aside class="sidebar">
-                <div class="panel-card vault-card">
-                    <div class="panel-header">
-                        <h3>📁 Document Vault (RAG)</h3>
-                        <span class="badge" id="doc-count-badge">4 Files</span>
+                
+                <!-- Document Vault Card -->
+                <div class="glass-card vault-card">
+                    <div class="card-header">
+                        <div class="title-with-icon">
+                            <span class="header-icon">📁</span>
+                            <h3>Document Vault (RAG)</h3>
+                        </div>
+                        <span class="badge badge-cyan" id="doc-count-badge">4 Files</span>
                     </div>
-                    <p class="panel-desc">Upload timetable, notes, syllabus, or exam schedules to train your agents.</p>
+                    <p class="card-desc">Indexed college notes, syllabus, timetables & exam notices.</p>
                     
                     <div class="upload-zone" id="upload-zone">
                         <input type="file" id="file-input" accept=".txt,.json,.md,.csv" multiple hidden>
-                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
-                        </svg>
-                        <span>Drop documents or <strong>Browse</strong></span>
-                        <small>Supports TXT, MD, JSON notes</small>
+                        <div class="upload-icon-circle">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                            </svg>
+                        </div>
+                        <div class="upload-text">
+                            <span>Upload Document / Notes</span>
+                            <small>TXT, MD, JSON supported</small>
+                        </div>
                     </div>
 
                     <div class="document-list" id="document-list">
-                        <!-- Dynamic list of documents -->
+                        <!-- Dynamic Document items -->
                     </div>
                 </div>
 
-                <!-- Interactive Attendance Predictor -->
-                <div class="panel-card predictor-card">
-                    <div class="panel-header">
-                        <h3>🎯 Interactive Bunk Predictor</h3>
-                    </div>
-                    <div class="predictor-controls">
-                        <div class="control-group">
-                            <label>Select Subject:</label>
-                            <select id="predictor-subject-select" class="custom-select"></select>
+                <!-- Interactive Bunk Predictor Card -->
+                <div class="glass-card predictor-card">
+                    <div class="card-header">
+                        <div class="title-with-icon">
+                            <span class="header-icon">🎯</span>
+                            <h3>Bunk & Target Predictor</h3>
                         </div>
-                        <div class="control-group">
-                            <label>Future Classes to Attend: <span id="attend-val" class="highlight-val">0</span></label>
+                    </div>
+
+                    <div class="predictor-form">
+                        <div class="input-field-group">
+                            <label>Target Subject:</label>
+                            <select id="predictor-subject-select" class="glass-select"></select>
+                        </div>
+
+                        <div class="slider-box">
+                            <div class="slider-header">
+                                <span>Attend Future Classes</span>
+                                <span id="attend-val" class="counter-badge attend-badge">+0</span>
+                            </div>
                             <input type="range" id="attend-slider" min="0" max="20" value="0">
                         </div>
-                        <div class="control-group">
-                            <label>Future Classes to Miss: <span id="miss-val" class="highlight-val">0</span></label>
+
+                        <div class="slider-box">
+                            <div class="slider-header">
+                                <span>Miss / Bunk Future Classes</span>
+                                <span id="miss-val" class="counter-badge miss-badge">-0</span>
+                            </div>
                             <input type="range" id="miss-slider" min="0" max="20" value="0">
                         </div>
                     </div>
-                    <div class="predictor-result-box" id="predictor-result">
-                        <div class="result-label">Predicted Attendance</div>
-                        <div class="result-pct" id="predicted-pct">0%</div>
-                        <div class="result-status" id="predicted-status">--</div>
+
+                    <div class="predictor-display" id="predictor-result">
+                        <div class="display-label">Predicted Attendance</div>
+                        <div class="display-pct" id="predicted-pct">0%</div>
+                        <div class="display-status-chip" id="predicted-status">--</div>
                     </div>
                 </div>
             </aside>
 
-            <!-- Center Panel: Multi-Agent Topology & Live Chat Console -->
-            <section class="center-console">
+            <!-- Center Workspace: Agent Console & Multi-Agent Interface -->
+            <section class="glass-card center-console">
 
-                <!-- Agent Architecture Canvas Visualizer -->
-                <div class="topology-header">
-                    <div class="topology-title">
-                        <span>Multi-Agent System Architecture</span>
-                        <span class="pulse-indicator"></span>
+                <!-- Console Top Status Bar -->
+                <div class="console-topbar">
+                    <div class="console-title">
+                        <span class="live-dot"></span>
+                        <span>Multi-Agent Live Orchestrator</span>
                     </div>
-                    <div class="agent-pills">
-                        <span class="pill pill-coordinator">Coordinator Agent</span>
-                        <span class="pill pill-att">Attendance Agent</span>
-                        <span class="pill pill-study">Study Agent</span>
-                        <span class="pill pill-exam">Exam Agent</span>
+                    <div class="system-status">
+                        <span class="status-pill"><span class="tiny-dot green"></span> RAG Engine Ready</span>
                     </div>
                 </div>
 
-                <!-- Chat Messages Scroll Container -->
+                <!-- Chat Scroll Window -->
                 <div class="chat-messages" id="chat-messages">
                     
-                    <!-- Welcome Banner -->
-                    <div class="welcome-card">
-                        <div class="welcome-icon">⚡</div>
-                        <div class="welcome-content">
-                            <h2>Welcome to your AI College Super Agent!</h2>
-                            <p>I orchestrate 3 specialized AI agents to analyze your actual college timetable, syllabus, attendance records, and exam schedules in real-time.</p>
-                            
-                            <div class="preset-title">Click a question to get started:</div>
-                            <div class="preset-chips">
-                                <button class="chip-btn" data-query="Can I reach 75% attendance?">
-                                    📊 Can I reach 75% attendance?
+                    <!-- Futuristic Welcome Card -->
+                    <div class="hero-welcome">
+                        <div class="hero-glow-bg"></div>
+                        <div class="hero-content">
+                            <div class="hero-badge">⚡ AI Academic Copilot</div>
+                            <h2>Ask your College Super Agent anything</h2>
+                            <p>Upload your college syllabus, notes, or attendance logs. Our AI Coordinator delegates tasks across specialized agents to solve your academic queries in seconds.</p>
+
+                            <div class="prompt-grid">
+                                <button class="prompt-card-btn" data-query="Can I reach 75% attendance?">
+                                    <div class="btn-icon">📊</div>
+                                    <div class="btn-text">
+                                        <strong>Attendance Target Check</strong>
+                                        <span>"Can I reach 75% attendance?"</span>
+                                    </div>
                                 </button>
-                                <button class="chip-btn" data-query="I have 3 hours. What should I study today?">
-                                    ⏱️ I have 3 hours. What should I study today?
+
+                                <button class="prompt-card-btn" data-query="I have 3 hours. What should I study today?">
+                                    <div class="btn-icon">⏱️</div>
+                                    <div class="btn-text">
+                                        <strong>3-Hour Study Agenda</strong>
+                                        <span>"I have 3 hours. What should I study today?"</span>
+                                    </div>
                                 </button>
-                                <button class="chip-btn" data-query="What exams do I have next week?">
-                                    📅 What exams do I have next week?
+
+                                <button class="prompt-card-btn" data-query="What exams do I have next week?">
+                                    <div class="btn-icon">📅</div>
+                                    <div class="btn-text">
+                                        <strong>Exam Radar & Countdown</strong>
+                                        <span>"What exams do I have next week?"</span>
+                                    </div>
                                 </button>
-                                <button class="chip-btn" data-query="Which subjects am I weak in?">
-                                    🔍 Which subjects am I weak in?
+
+                                <button class="prompt-card-btn" data-query="Which subjects am I weak in?">
+                                    <div class="btn-icon">🔍</div>
+                                    <div class="btn-text">
+                                        <strong>Weakness Diagnosis</strong>
+                                        <span>"Which subjects am I weak in?"</span>
+                                    </div>
                                 </button>
                             </div>
                         </div>
@@ -154,62 +220,95 @@
 
                 </div>
 
-                <!-- Agent Thought Stream Footer Overlay (Shown during query execution) -->
-                <div class="thought-stream-box hidden" id="thought-stream-box">
-                    <div class="thought-header">
-                        <span class="thought-title">🧠 Agent Live Reasoning Stream</span>
-                        <span class="loader-spinner"></span>
+                <!-- Live Agent Thought Stream Terminal Drawer -->
+                <div class="thought-drawer hidden" id="thought-stream-box">
+                    <div class="drawer-header">
+                        <div class="drawer-title">
+                            <span class="terminal-dots">
+                                <span></span><span></span><span></span>
+                            </span>
+                            <span>Agent Execution & Thought Stream</span>
+                        </div>
+                        <span class="spinner-ring"></span>
                     </div>
-                    <div class="thought-list" id="thought-list"></div>
+                    <div class="thought-log-container" id="thought-list"></div>
                 </div>
 
-                <!-- Chat Input Form -->
-                <form class="chat-input-container" id="chat-form">
-                    <input type="text" id="chat-input" placeholder="Ask your agents anything (e.g. 'Can I miss Friday DBMS class?')..." autocomplete="off">
-                    <button type="submit" class="send-btn" id="send-btn">
-                        <span>Ask Agents</span>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <line x1="22" y1="2" x2="11" y2="13"></line>
-                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                        </svg>
-                    </button>
+                <!-- Floating Chat Input Bar -->
+                <form class="chat-input-bar" id="chat-form">
+                    <div class="input-wrapper">
+                        <input type="text" id="chat-input" placeholder="Ask a question (e.g. 'Can I miss tomorrow's Networks lab?')..." autocomplete="off">
+                        <button type="submit" class="send-action-btn" id="send-btn">
+                            <span>Execute</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                            </svg>
+                        </button>
+                    </div>
                 </form>
             </section>
 
-            <!-- Right Sidebar: Academic Dashboard & Exam Countdown -->
-            <aside class="right-dashboard">
+            <!-- Sidebar Right: Attendance Radial & Upcoming Exam Cards -->
+            <aside class="sidebar">
                 
-                <!-- Attendance Health Card -->
-                <div class="panel-card health-card">
-                    <div class="panel-header">
-                        <h3>📊 Attendance Dashboard</h3>
-                        <span class="overall-badge" id="overall-att-badge">0%</span>
+                <!-- Overall Attendance Ring Card -->
+                <div class="glass-card health-card">
+                    <div class="card-header">
+                        <div class="title-with-icon">
+                            <span class="header-icon">📈</span>
+                            <h3>Attendance Matrix</h3>
+                        </div>
                     </div>
-                    <div class="subject-progress-list" id="subject-progress-list">
-                        <!-- Dynamic subject attendance bars -->
+
+                    <!-- Circular Progress Meter -->
+                    <div class="circular-meter-container">
+                        <div class="circular-meter">
+                            <svg viewBox="0 0 100 100">
+                                <circle class="meter-bg" cx="50" cy="50" r="42"/>
+                                <circle class="meter-fill" id="overall-meter-fill" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="65"/>
+                            </svg>
+                            <div class="meter-content">
+                                <span class="meter-value" id="overall-att-text">73.7%</span>
+                                <span class="meter-sub">Overall</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="subject-bars-list" id="subject-progress-list">
+                        <!-- Dynamic subject bars -->
                     </div>
                 </div>
 
-                <!-- Exam Radar Card -->
-                <div class="panel-card exam-card">
-                    <div class="panel-header">
-                        <h3>📅 Upcoming Exams</h3>
+                <!-- Exam Schedule Urgency Card -->
+                <div class="glass-card exam-card">
+                    <div class="card-header">
+                        <div class="title-with-icon">
+                            <span class="header-icon">🚨</span>
+                            <h3>Exam Proximity</h3>
+                        </div>
                     </div>
-                    <div class="exam-list" id="exam-list">
+
+                    <div class="exam-items-wrapper" id="exam-list">
                         <!-- Dynamic exam cards -->
                     </div>
                 </div>
 
                 <!-- Timetable Snapshot Card -->
-                <div class="panel-card timetable-card">
-                    <div class="panel-header">
-                        <h3>⏰ Today's Schedule</h3>
-                        <span class="day-tag" id="current-day-tag">Monday</span>
+                <div class="glass-card schedule-card">
+                    <div class="card-header">
+                        <div class="title-with-icon">
+                            <span class="header-icon">⏰</span>
+                            <h3>Today's Classes</h3>
+                        </div>
+                        <span class="badge badge-purple" id="current-day-tag">Monday</span>
                     </div>
-                    <div class="schedule-slots" id="today-slots-list">
-                        <!-- Dynamic timetable slots -->
+
+                    <div class="schedule-slots-wrapper" id="today-slots-list">
+                        <!-- Dynamic slots -->
                     </div>
                 </div>
+
             </aside>
 
         </main>

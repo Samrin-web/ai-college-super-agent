@@ -16,13 +16,13 @@ class App {
     }
 
     init() {
-        // Index default documents & profile
+        // Index default documents & profile into Client RAG Engine
         this.ragEngine.indexDocuments(this.studentProfile.documents, this.studentProfile);
 
         // Bind DOM elements
         this.bindElements();
         
-        // Initial Render
+        // Initial Renders
         this.renderDocumentVault();
         this.renderAttendanceDashboard();
         this.renderExamRadar();
@@ -52,6 +52,10 @@ class App {
         this.missVal = document.getElementById('miss-val');
         this.predictedPct = document.getElementById('predicted-pct');
         this.predictedStatus = document.getElementById('predicted-status');
+
+        // Attendance Meter
+        this.overallMeterFill = document.getElementById('overall-meter-fill');
+        this.overallAttText = document.getElementById('overall-att-text');
     }
 
     attachEventListeners() {
@@ -65,8 +69,8 @@ class App {
             }
         });
 
-        // Preset Query Chips
-        document.querySelectorAll('.chip-btn').forEach(btn => {
+        // Prompt Card Buttons
+        document.querySelectorAll('.prompt-card-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 const query = btn.getAttribute('data-query');
                 if (query) {
@@ -85,11 +89,11 @@ class App {
             this.uploadZone.style.borderColor = 'var(--agent-coordinator)';
         });
         this.uploadZone.addEventListener('dragleave', () => {
-            this.uploadZone.style.borderColor = 'var(--border-color)';
+            this.uploadZone.style.borderColor = 'var(--border-glass)';
         });
         this.uploadZone.addEventListener('drop', (e) => {
             e.preventDefault();
-            this.uploadZone.style.borderColor = 'var(--border-color)';
+            this.uploadZone.style.borderColor = 'var(--border-glass)';
             if (e.dataTransfer.files.length) {
                 this.fileInput.files = e.dataTransfer.files;
                 this.handleFileUpload({ target: this.fileInput });
@@ -99,11 +103,11 @@ class App {
         // Predictor sliders
         this.predictorSubjectSelect.addEventListener('change', () => this.updatePredictor());
         this.attendSlider.addEventListener('input', () => {
-            this.attendVal.textContent = this.attendSlider.value;
+            this.attendVal.textContent = `+${this.attendSlider.value}`;
             this.updatePredictor();
         });
         this.missSlider.addEventListener('input', () => {
-            this.missVal.textContent = this.missSlider.value;
+            this.missVal.textContent = `-${this.missSlider.value}`;
             this.updatePredictor();
         });
     }
@@ -159,7 +163,7 @@ class App {
 
         msgDiv.innerHTML = `
             <div class="agent-header">
-                <div class="agent-icon">AI</div>
+                <div class="agent-avatar">AI</div>
                 <span>AI Coordinator & Sub-Agent Synthesis</span>
             </div>
             <div class="msg-bubble">${html}</div>
@@ -202,7 +206,7 @@ class App {
                     <span class="doc-title">${this.escapeHtml(doc.title)}</span>
                     <span class="doc-type">${doc.type} • ${doc.code || 'Gen'}</span>
                 </div>
-                <span class="badge">RAG Ready</span>
+                <span class="badge badge-cyan">RAG Ready</span>
             </div>
         `).join('');
     }
@@ -233,15 +237,14 @@ class App {
         // Re-index RAG Engine
         this.ragEngine.indexDocuments(this.studentProfile.documents, this.studentProfile);
         this.renderDocumentVault();
-        this.appendAgentMessage(`✅ **Successfully indexed ${files.length} document(s)** into your Document Vault! RAG search is updated.`);
+        this.appendAgentMessage(`✅ **Indexed ${files.length} new document(s)** into your Document Vault! Document RAG index is updated.`);
     }
 
     /**
-     * Render Attendance Dashboard Panel
+     * Render Attendance Dashboard Panel with Circular Meter
      */
     renderAttendanceDashboard() {
         const listContainer = document.getElementById('subject-progress-list');
-        const overallBadge = document.getElementById('overall-att-badge');
 
         const att = this.studentProfile.attendance || [];
         let totalAttended = 0;
@@ -267,7 +270,14 @@ class App {
         }).join('');
 
         const overallPct = totalClasses > 0 ? ((totalAttended / totalClasses) * 100).toFixed(1) : 0;
-        overallBadge.textContent = `${overallPct}% Overall`;
+        this.overallAttText.textContent = `${overallPct}%`;
+
+        // Update Circular SVG Dashoffset (Circumference ~ 264)
+        const offset = 264 - (264 * (overallPct / 100));
+        if (this.overallMeterFill) {
+            this.overallMeterFill.style.strokeDashoffset = offset;
+            this.overallMeterFill.style.stroke = overallPct >= 75 ? 'var(--agent-attendance)' : 'var(--agent-danger)';
+        }
     }
 
     /**
@@ -281,12 +291,12 @@ class App {
         container.innerHTML = exams.map(exam => {
             const daysAway = Math.ceil((new Date(exam.date) - today) / (1000 * 60 * 60 * 24));
             return `
-                <div class="exam-item">
-                    <div>
-                        <div class="exam-title">${exam.subject} (${exam.code})</div>
-                        <div class="exam-sub">${exam.type} • ${exam.date}</div>
+                <div class="exam-card-item">
+                    <div class="exam-details">
+                        <span class="exam-code-name">${exam.subject} (${exam.code})</span>
+                        <span class="exam-date-str">${exam.type} • ${exam.date}</span>
                     </div>
-                    <div class="exam-days-tag">${daysAway} Days Left</div>
+                    <span class="exam-days-badge">${daysAway} Days Left</span>
                 </div>
             `;
         }).join('');
@@ -341,7 +351,7 @@ class App {
         this.predictedPct.style.color = isSafe ? 'var(--agent-attendance)' : 'var(--agent-danger)';
         this.predictedStatus.textContent = isSafe 
             ? `✅ Target Met (${newAttended}/${newTotal} classes)` 
-            : `⚠️ Below 75% Threshold (${newAttended}/${newTotal} classes)`;
+            : `⚠️ Below 75% Target (${newAttended}/${newTotal} classes)`;
     }
 
     scrollToBottom() {
