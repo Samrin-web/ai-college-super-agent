@@ -2,7 +2,7 @@
 <html lang="en" data-theme="espresso">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>AI College Super Agent — Madanapalle Institute of Technology & Science (MITS)</title>
     <link rel="stylesheet" href="style.css">
     <!-- Google Fonts: Plus Jakarta Sans, Inter, JetBrains Mono -->
@@ -102,7 +102,7 @@
         <main class="main-layout">
 
             <!-- Sidebar Left: Document Vault & Interactive Bunk Calculator -->
-            <aside class="sidebar">
+            <aside class="sidebar" id="panel-left">
                 
                 <!-- Document Vault Card -->
                 <div class="glass-card vault-card">
@@ -174,7 +174,7 @@
             </aside>
 
             <!-- Center Workspace: Agent Console & Multi-Agent Interface -->
-            <section class="glass-card center-console">
+            <section class="glass-card center-console" id="panel-center">
 
                 <!-- Console Top Status Bar -->
                 <div class="console-topbar">
@@ -280,7 +280,7 @@
             </section>
 
             <!-- Sidebar Right: Attendance Radial & Upcoming Exam Cards -->
-            <aside class="sidebar">
+            <aside class="sidebar" id="panel-right">
                 
                 <!-- Overall Attendance Ring Card -->
                 <div class="glass-card health-card">
@@ -342,6 +342,22 @@
             </aside>
 
         </main>
+
+        <!-- Mobile View Switcher Navigation Bar -->
+        <nav class="mobile-nav-bar" id="mobile-nav-bar">
+            <button class="mobile-tab-btn active" data-mobile-panel="center">
+                <span>💬</span>
+                <span>Copilot & Quiz</span>
+            </button>
+            <button class="mobile-tab-btn" data-mobile-panel="right">
+                <span>📊</span>
+                <span>Attendance</span>
+            </button>
+            <button class="mobile-tab-btn" data-mobile-panel="left">
+                <span>📁</span>
+                <span>Vault & Calc</span>
+            </button>
+        </nav>
     </div>
 
     <!-- Edit Student Profile Modal Dialog -->

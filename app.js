@@ -47,6 +47,7 @@ class App {
         this.renderTodaySchedule();
         this.initPredictorWidget();
         this.initArenaToolbar();
+        this.initMobileNav();
 
         // Attach Event Listeners
         this.attachEventListeners();
@@ -87,6 +88,11 @@ class App {
         this.arenaSubjectSelect = document.getElementById('arena-subject-select');
         this.arenaExplainBtn = document.getElementById('arena-explain-btn');
         this.arenaQuizBtn = document.getElementById('arena-quiz-btn');
+
+        // Panels for Mobile
+        this.panelLeft = document.getElementById('panel-left');
+        this.panelCenter = document.getElementById('panel-center');
+        this.panelRight = document.getElementById('panel-right');
 
         // Modal Elements
         this.editProfileBtn = document.getElementById('edit-profile-btn');
@@ -188,6 +194,35 @@ class App {
             const subj = att.find(a => a.code === code);
             const query = `Quiz me on ${subj ? subj.subject : code} (${code})`;
             this.handleUserQuery(query);
+        });
+    }
+
+    initMobileNav() {
+        const mobileBtns = document.querySelectorAll('.mobile-tab-btn');
+        mobileBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetPanel = btn.getAttribute('data-mobile-panel');
+                mobileBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                if (window.innerWidth <= 900) {
+                    this.panelLeft.classList.add('mobile-panel-hidden');
+                    this.panelCenter.classList.add('mobile-panel-hidden');
+                    this.panelRight.classList.add('mobile-panel-hidden');
+
+                    if (targetPanel === 'left') this.panelLeft.classList.remove('mobile-panel-hidden');
+                    else if (targetPanel === 'right') this.panelRight.classList.remove('mobile-panel-hidden');
+                    else this.panelCenter.classList.remove('mobile-panel-hidden');
+                }
+            });
+        });
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 900) {
+                this.panelLeft.classList.remove('mobile-panel-hidden');
+                this.panelCenter.classList.remove('mobile-panel-hidden');
+                this.panelRight.classList.remove('mobile-panel-hidden');
+            }
         });
     }
 
