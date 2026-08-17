@@ -1,0 +1,849 @@
+/* -------------------------------------------------------------------------- */
+/* AI College Super Agent — Premium Modern Design System                     */
+/* -------------------------------------------------------------------------- */
+
+:root {
+    --bg-main: #0B0F17;
+    --bg-card: rgba(17, 24, 39, 0.75);
+    --bg-card-hover: rgba(31, 41, 55, 0.85);
+    --bg-glass: rgba(255, 255, 255, 0.03);
+    
+    --border-color: rgba(255, 255, 255, 0.08);
+    --border-glow: rgba(56, 189, 248, 0.3);
+
+    --text-primary: #F3F4F6;
+    --text-secondary: #9CA3AF;
+    --text-muted: #6B7280;
+
+    /* Agent Identity Color Tokens */
+    --agent-coordinator: #38BDF8; /* Cyan */
+    --agent-attendance: #10B981;  /* Emerald Green */
+    --agent-study: #8B5CF6;       /* Purple/Violet */
+    --agent-exam: #F59E0B;        /* Amber Gold */
+    --agent-danger: #EF4444;      /* Red */
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-full: 9999px;
+
+    --shadow-subtle: 0 4px 20px rgba(0, 0, 0, 0.3);
+    --shadow-glow: 0 0 25px rgba(56, 189, 248, 0.15);
+
+    --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-code: 'JetBrains Mono', monospace;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-main);
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    line-height: 1.5;
+    height: 100vh;
+    overflow: hidden;
+    background-image: 
+        radial-gradient(circle at 10% 20%, rgba(56, 189, 248, 0.05) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.05) 0%, transparent 40%);
+}
+
+/* -------------------------------------------------------------------------- */
+/* App Layout Container                                                       */
+/* -------------------------------------------------------------------------- */
+
+.app-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Top Header                                                                 */
+/* -------------------------------------------------------------------------- */
+
+.top-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1.5rem;
+    background: rgba(11, 15, 23, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-color);
+    z-index: 100;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.logo-icon {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, var(--agent-coordinator), var(--agent-study));
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+}
+
+.brand-title {
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: -0.02em;
+    background: linear-gradient(to right, #ffffff, #94A3B8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.brand-badge {
+    font-size: 0.7rem;
+    padding: 0.15rem 0.5rem;
+    background: rgba(56, 189, 248, 0.1);
+    color: var(--agent-coordinator);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: var(--radius-full);
+    font-weight: 600;
+    margin-left: 0.5rem;
+}
+
+/* Agent Status Topology Indicator */
+.agent-status-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 0.35rem 0.85rem;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border-color);
+}
+
+.status-node {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    transition: all 0.3s ease;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--text-muted);
+}
+
+.coordinator-node.active .status-dot { background-color: var(--agent-coordinator); box-shadow: 0 0 8px var(--agent-coordinator); }
+.coordinator-node.active { color: var(--agent-coordinator); }
+
+.status-node.active-thinking .status-dot {
+    animation: pulse 1s infinite alternate;
+}
+
+.status-arrow {
+    color: var(--border-color);
+    font-size: 0.75rem;
+}
+
+/* User Profile */
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #475569, #1E293B);
+    border: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--agent-coordinator);
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.user-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.user-subtext {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Main Grid Layout                                                           */
+/* -------------------------------------------------------------------------- */
+
+.main-layout {
+    display: grid;
+    grid-template-columns: 310px 1fr 340px;
+    gap: 1rem;
+    padding: 1rem;
+    height: calc(100vh - 61px);
+    overflow: hidden;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Panel Cards (Shared Styles)                                               */
+/* -------------------------------------------------------------------------- */
+
+.panel-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    box-shadow: var(--shadow-subtle);
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.panel-header h3 {
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+}
+
+.panel-desc {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.badge {
+    font-size: 0.7rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: var(--radius-full);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Left Sidebar: Vault & Bunk Calculator                                      */
+/* -------------------------------------------------------------------------- */
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    overflow-y: auto;
+}
+
+.upload-zone {
+    border: 2px dashed var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.upload-zone:hover {
+    border-color: var(--agent-coordinator);
+    background: rgba(56, 189, 248, 0.04);
+}
+
+.upload-zone span {
+    font-size: 0.8rem;
+}
+
+.upload-zone small {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+}
+
+.document-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-height: 180px;
+    overflow-y: auto;
+}
+
+.doc-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.65rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    font-size: 0.75rem;
+}
+
+.doc-info {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.doc-title {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 170px;
+}
+
+.doc-type {
+    font-size: 0.65rem;
+    color: var(--agent-coordinator);
+}
+
+/* Bunk Predictor Controls */
+.predictor-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.control-group label {
+    font-size: 0.73rem;
+    color: var(--text-secondary);
+    display: flex;
+    justify-content: space-between;
+}
+
+.highlight-val {
+    font-weight: 700;
+    color: var(--agent-attendance);
+}
+
+.custom-select {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    padding: 0.4rem;
+    font-size: 0.78rem;
+    outline: none;
+}
+
+input[type="range"] {
+    accent-color: var(--agent-attendance);
+    cursor: pointer;
+}
+
+.predictor-result-box {
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.25);
+    border-radius: var(--radius-md);
+    padding: 0.75rem;
+    text-align: center;
+}
+
+.result-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.result-pct {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--agent-attendance);
+}
+
+.result-status {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Center Console (Chat & Multi-Agent Engine)                                 */
+/* -------------------------------------------------------------------------- */
+
+.center-console {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+}
+
+/* Topology Top Strip */
+.topology-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    background: rgba(0, 0, 0, 0.25);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.topology-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.pulse-indicator {
+    width: 6px;
+    height: 6px;
+    background: var(--agent-attendance);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--agent-attendance);
+}
+
+.agent-pills {
+    display: flex;
+    gap: 0.35rem;
+}
+
+.pill {
+    font-size: 0.65rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: var(--radius-full);
+    font-weight: 600;
+}
+
+.pill-coordinator { background: rgba(56, 189, 248, 0.15); color: var(--agent-coordinator); border: 1px solid rgba(56, 189, 248, 0.3); }
+.pill-att { background: rgba(16, 185, 129, 0.15); color: var(--agent-attendance); border: 1px solid rgba(16, 185, 129, 0.3); }
+.pill-study { background: rgba(139, 92, 246, 0.15); color: var(--agent-study); border: 1px solid rgba(139, 92, 246, 0.3); }
+.pill-exam { background: rgba(245, 158, 11, 0.15); color: var(--agent-exam); border: 1px solid rgba(245, 158, 11, 0.3); }
+
+/* Chat Messages */
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* Welcome Card */
+.welcome-card {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(139, 92, 246, 0.08));
+    border: 1px solid var(--border-glow);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    display: flex;
+    gap: 1rem;
+}
+
+.welcome-icon {
+    font-size: 1.8rem;
+}
+
+.welcome-content h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+}
+
+.welcome-content p {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+}
+
+.preset-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.preset-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.chip-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-full);
+    color: var(--text-primary);
+    font-size: 0.78rem;
+    padding: 0.4rem 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.chip-btn:hover {
+    background: rgba(56, 189, 248, 0.15);
+    border-color: var(--agent-coordinator);
+    transform: translateY(-1px);
+}
+
+/* Chat Message Bubbles */
+.chat-msg {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: 90%;
+    animation: fadeIn 0.3s ease;
+}
+
+.chat-msg.user-msg {
+    align-self: flex-end;
+}
+
+.chat-msg.user-msg .msg-bubble {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(139, 92, 246, 0.2));
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: var(--radius-md) var(--radius-md) 0 var(--radius-md);
+    color: white;
+    padding: 0.75rem 1rem;
+    font-size: 0.88rem;
+}
+
+.chat-msg.agent-msg {
+    align-self: flex-start;
+    width: 100%;
+}
+
+.agent-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--agent-coordinator);
+}
+
+.agent-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--agent-coordinator);
+    color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.7rem;
+}
+
+.agent-msg .msg-bubble {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--border-color);
+    border-radius: 0 var(--radius-md) var(--radius-md) var(--radius-md);
+    padding: 1rem;
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+/* Markdown Formatting Inside Bubble */
+.msg-bubble h3 { font-size: 1.05rem; margin-bottom: 0.5rem; color: #FFF; border-bottom: 1px solid var(--border-color); padding-bottom: 0.25rem; }
+.msg-bubble h4 { font-size: 0.9rem; margin-top: 0.75rem; margin-bottom: 0.35rem; color: var(--agent-coordinator); }
+.msg-bubble p { margin-bottom: 0.5rem; }
+.msg-bubble ul, .msg-bubble ol { margin-left: 1.25rem; margin-bottom: 0.5rem; }
+.msg-bubble li { margin-bottom: 0.25rem; }
+
+.msg-bubble table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.75rem 0;
+    font-size: 0.78rem;
+}
+
+.msg-bubble th, .msg-bubble td {
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--border-color);
+    text-align: left;
+}
+
+.msg-bubble th {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-secondary);
+}
+
+.msg-bubble blockquote {
+    background: rgba(56, 189, 248, 0.06);
+    border-left: 3px solid var(--agent-coordinator);
+    padding: 0.5rem 0.75rem;
+    margin: 0.5rem 0;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+/* Live Thought Stream Box */
+.thought-stream-box {
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border-color);
+    padding: 0.75rem 1rem;
+    max-height: 140px;
+    overflow-y: auto;
+}
+
+.thought-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.35rem;
+}
+
+.thought-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--agent-coordinator);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.thought-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-family: var(--font-code);
+    font-size: 0.72rem;
+}
+
+.thought-item {
+    display: flex;
+    gap: 0.5rem;
+    color: var(--text-secondary);
+}
+
+.thought-agent {
+    color: var(--agent-coordinator);
+    font-weight: 600;
+}
+
+/* Input Bar */
+.chat-input-container {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.85rem;
+    background: rgba(0, 0, 0, 0.3);
+    border-top: 1px solid var(--border-color);
+}
+
+.chat-input-container input {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 0.65rem 1rem;
+    color: white;
+    font-size: 0.85rem;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.chat-input-container input:focus {
+    border-color: var(--agent-coordinator);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+}
+
+.send-btn {
+    background: linear-gradient(135deg, var(--agent-coordinator), #0284C7);
+    border: none;
+    border-radius: var(--radius-md);
+    color: white;
+    font-weight: 600;
+    font-size: 0.82rem;
+    padding: 0 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.send-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Right Sidebar: Academic Dashboard                                         */
+/* -------------------------------------------------------------------------- */
+
+.right-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    overflow-y: auto;
+}
+
+.overall-badge {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--agent-attendance);
+}
+
+.subject-progress-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.subj-progress-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.subj-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.73rem;
+}
+
+.subj-name {
+    font-weight: 600;
+}
+
+.subj-pct {
+    font-weight: 700;
+}
+
+.progress-bar-bg {
+    height: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    border-radius: var(--radius-full);
+    transition: width 0.4s ease;
+}
+
+.fill-safe { background: var(--agent-attendance); }
+.fill-risk { background: var(--agent-danger); }
+
+/* Exam List */
+.exam-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.exam-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.65rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+}
+
+.exam-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.exam-sub {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+}
+
+.exam-days-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--radius-full);
+    background: rgba(245, 158, 11, 0.15);
+    color: var(--agent-exam);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+/* Schedule Slots */
+.schedule-slots {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.slot-item {
+    display: flex;
+    gap: 0.5rem;
+    font-size: 0.73rem;
+    padding: 0.4rem;
+    border-left: 2px solid var(--agent-coordinator);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.slot-time {
+    color: var(--text-muted);
+    font-weight: 600;
+    min-width: 90px;
+}
+
+.slot-subject {
+    font-weight: 600;
+}
+
+/* Animations */
+.hidden { display: none !important; }
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+    0% { opacity: 0.3; }
+    100% { opacity: 1; }
+}
+
+.loader-spinner {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--agent-coordinator);
+    border-bottom-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
