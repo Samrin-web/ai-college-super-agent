@@ -1,5 +1,6 @@
 /**
  * AI College Super Agent - Main Application Controller
+ * Madanapalle Institute of Technology & Science (MITS) III CAI - I SEM
  */
 
 import { INITIAL_STUDENT_PROFILE } from './sample-data.js';
@@ -8,12 +9,12 @@ import { MultiAgentSystem } from './agents.js';
 
 class App {
     constructor() {
-        // Automatically sync student profile with strict 12 subjects
+        // Automatically sync student profile with exact MITS timetable & attendance
         const savedProfile = localStorage.getItem('college_super_agent_profile');
         if (savedProfile) {
             try {
                 this.studentProfile = JSON.parse(savedProfile);
-                if (!this.studentProfile.attendance || this.studentProfile.attendance.length !== 12 || this.studentProfile.name !== "Shaik Samreen Sufiya") {
+                if (this.studentProfile.name !== "Shaik Samreen Sufiya" || !this.studentProfile.timetable || this.studentProfile.timetable.length < 6) {
                     this.studentProfile = JSON.parse(JSON.stringify(INITIAL_STUDENT_PROFILE));
                     localStorage.setItem('college_super_agent_profile', JSON.stringify(this.studentProfile));
                 }
@@ -221,7 +222,7 @@ class App {
 
         // Reset Profile Button
         this.resetProfileBtn.addEventListener('click', () => {
-            if (confirm("Reset profile data back to default 12-subject attendance profile?")) {
+            if (confirm("Reset profile data back to default MITS official schedule?")) {
                 localStorage.removeItem('college_super_agent_profile');
                 this.studentProfile = JSON.parse(JSON.stringify(INITIAL_STUDENT_PROFILE));
                 this.multiAgentSystem.studentProfile = this.studentProfile;
@@ -229,11 +230,12 @@ class App {
                 
                 this.renderHeaderUserInfo();
                 this.renderAttendanceDashboard();
+                this.renderTodaySchedule();
                 this.initPredictorWidget();
                 this.initArenaToolbar();
                 this.profileModal.classList.add('hidden');
 
-                this.appendAgentMessage("🔄 **Profile reset to default MITS 12-subject dataset.**");
+                this.appendAgentMessage("🔄 **Profile reset to official MITS III CAI - I SEM schedule.**");
             }
         });
 
@@ -319,6 +321,7 @@ class App {
         // Re-render UI
         this.renderHeaderUserInfo();
         this.renderAttendanceDashboard();
+        this.renderTodaySchedule();
         this.initPredictorWidget();
         this.initArenaToolbar();
 
@@ -550,7 +553,7 @@ class App {
     }
 
     /**
-     * Render Today Schedule
+     * Render Today Schedule matching official MITS Monday-Saturday slots
      */
     renderTodaySchedule() {
         const container = document.getElementById('today-slots-list');
@@ -562,7 +565,7 @@ class App {
             container.innerHTML = mondaySchedule.slots.map(slot => `
                 <div class="slot-item">
                     <div class="slot-time">${slot.time}</div>
-                    <div class="slot-subject">${slot.subject} (${slot.room})</div>
+                    <div class="slot-subject">${slot.subject} ${slot.faculty ? '• ' + slot.faculty : ''}</div>
                 </div>
             `).join('');
         }
