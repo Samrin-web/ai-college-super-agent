@@ -2,7 +2,7 @@
 /* AI College Super Agent — Sapphire & Cream Luxe UI Design System            */
 /* -------------------------------------------------------------------------- */
 
-/* Theme 1: Sapphire & Cream Luxe (Default Signature Theme) */
+/* Theme 1: Sapphire & Cream Luxe (Signature Dark Sapphire Theme) */
 :root, [data-theme="sapphire"], [data-theme="midnight"] {
     --bg-dark: #0B192C;
     --bg-card: rgba(30, 62, 98, 0.65);
@@ -47,7 +47,40 @@
     --user-msg-grad: linear-gradient(135deg, #1E3E62, #2C5E8A);
 }
 
-/* Theme 2: Rich Cyber Neon */
+/* Theme 2: Cream Studio Warm (Cream Background with Sapphire Cards) */
+[data-theme="cream"] {
+    --bg-dark: #FAF8F5;
+    --bg-card: rgba(11, 25, 44, 0.92);
+    --bg-card-hover: rgba(30, 62, 98, 0.95);
+    --bg-glass-input: rgba(255, 255, 255, 0.08);
+
+    --border-glass: rgba(255, 230, 167, 0.25);
+    --border-glow-cyan: rgba(255, 230, 167, 0.5);
+
+    --agent-coordinator: #FFE6A7;
+    --agent-attendance: #34D399;
+    --agent-study: #A78BFA;
+    --agent-exam: #FBBF24;
+    --agent-danger: #F87171;
+
+    --tier-green: #34D399;
+    --tier-blue: #38BDF8;
+    --tier-orange: #F97316;
+    --tier-red: #F87171;
+
+    --text-main: #FFF7D6;
+    --text-secondary: #E2E8F0;
+    --text-muted: #94A3B8;
+
+    --orb-1-bg: radial-gradient(circle, rgba(30, 62, 98, 0.25), transparent 70%);
+    --orb-2-bg: radial-gradient(circle, rgba(255, 230, 167, 0.4), transparent 70%);
+    --orb-3-bg: radial-gradient(circle, rgba(52, 211, 153, 0.25), transparent 70%);
+    --orb-4-bg: radial-gradient(circle, rgba(167, 139, 250, 0.2), transparent 70%);
+
+    --user-msg-grad: linear-gradient(135deg, #1E3E62, #2C5E8A);
+}
+
+/* Theme 3: Rich Cyber Neon */
 [data-theme="cyberpunk"] {
     --bg-dark: #0A0518;
     --bg-card: rgba(24, 12, 48, 0.8);
@@ -80,7 +113,7 @@
     --user-msg-grad: linear-gradient(135deg, #EC4899, #8B5CF6);
 }
 
-/* Theme 3: Rich Emerald Luxe */
+/* Theme 4: Rich Emerald Luxe */
 [data-theme="emerald"] {
     --bg-dark: #021610;
     --bg-card: rgba(6, 42, 31, 0.8);
@@ -775,6 +808,58 @@ input[type="range"] {
 
 .tiny-dot.green { background: var(--agent-attendance); }
 
+/* Interactive Arena Toolbar */
+.arena-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 1.25rem;
+    background: rgba(255, 230, 167, 0.05);
+    border-bottom: 1px solid var(--border-glass);
+}
+
+.arena-title {
+    font-family: var(--font-heading);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--cream-gold);
+    white-space: nowrap;
+}
+
+.arena-select {
+    flex: 1;
+    max-width: 250px;
+    font-size: 0.78rem;
+    padding: 0.35rem 0.6rem;
+}
+
+.arena-btn {
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-heading);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.4rem 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.explain-btn {
+    background: rgba(167, 139, 250, 0.2);
+    border: 1px solid rgba(167, 139, 250, 0.4);
+    color: var(--agent-study);
+}
+
+.quiz-btn {
+    background: linear-gradient(135deg, #1E3E62, #FFE6A7);
+    color: #0B192C;
+}
+
+.arena-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 12px var(--border-glow-cyan);
+}
+
 /* Chat Messages */
 .chat-messages {
     flex: 1;
@@ -1252,10 +1337,7 @@ input[type="range"] {
     color: var(--text-main);
 }
 
-/* -------------------------------------------------------------------------- */
-/* Modal Dialog Styling (Edit Profile Modal)                                  */
-/* -------------------------------------------------------------------------- */
-
+/* Modal Dialog */
 .modal-overlay {
     position: fixed;
     inset: 0;

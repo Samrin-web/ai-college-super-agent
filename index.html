@@ -13,7 +13,7 @@
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
 <body>
-    <!-- Sapphire & Cream Dynamic Mesh Background Glow Orbs -->
+    <!-- Sapphire & Cream Dynamic Mesh Background Orbs -->
     <div class="mesh-bg">
         <div class="mesh-orb orb-1"></div>
         <div class="mesh-orb orb-2"></div>
@@ -72,6 +72,7 @@
                 <!-- Theme Switcher Pill -->
                 <div class="theme-switcher">
                     <button class="theme-btn active" data-set-theme="sapphire" title="Sapphire & Cream Luxe">💎</button>
+                    <button class="theme-btn" data-set-theme="cream" title="Cream Studio Warm">🍦</button>
                     <button class="theme-btn" data-set-theme="cyberpunk" title="Rich Cyber Neon">⚡</button>
                     <button class="theme-btn" data-set-theme="emerald" title="Rich Emerald Luxe">🌿</button>
                 </div>
@@ -182,8 +183,22 @@
                         <span>MITS Multi-Agent Copilot & Quiz Arena</span>
                     </div>
                     <div class="system-status">
-                        <span class="status-pill"><span class="tiny-dot green"></span> MITS Knowledge Base Active</span>
+                        <span class="status-pill"><span class="tiny-dot green"></span> MITS 12-Subject Knowledge Base Active</span>
                     </div>
+                </div>
+
+                <!-- Interactive Subject Quiz & Concept Explainer Arena Bar -->
+                <div class="arena-toolbar">
+                    <div class="arena-title">
+                        <span>📚 Quiz & Study Arena:</span>
+                    </div>
+                    <select id="arena-subject-select" class="glass-select arena-select"></select>
+                    <button class="arena-btn explain-btn" id="arena-explain-btn">
+                        <span>🧠 Explain Concept</span>
+                    </button>
+                    <button class="arena-btn quiz-btn" id="arena-quiz-btn">
+                        <span>🎯 Take Quiz</span>
+                    </button>
                 </div>
 
                 <!-- Chat Scroll Window -->
@@ -195,7 +210,7 @@
                         <div class="hero-content">
                             <div class="hero-badge">⚡ Madanapalle Institute of Technology & Science (MITS)</div>
                             <h2>Academic Intelligence & Quiz Copilot</h2>
-                            <p>Ask anything about your MITS timetable, attendance targets, exam countdowns, or request <strong>interactive quizzes and concept explanations</strong> for Deep Learning, Big Data, Quantum Tech, and IoT!</p>
+                            <p>Ask anything about your MITS attendance targets, timetable, exam countdowns, or request <strong>interactive quizzes and concept explanations</strong> for your 12 subjects!</p>
 
                             <div class="prompt-grid">
                                 <button class="prompt-card-btn" data-query="Can I reach 75% attendance?">
@@ -209,7 +224,7 @@
                                 <button class="prompt-card-btn" data-query="Quiz me on Deep Learning (23CAI109)">
                                     <div class="btn-icon">🎯</div>
                                     <div class="btn-text">
-                                        <strong>Academic Quiz Mode</strong>
+                                        <strong>Deep Learning Quiz</strong>
                                         <span>"Quiz me on Deep Learning (23CAI109)"</span>
                                     </div>
                                 </button>
@@ -217,7 +232,7 @@
                                 <button class="prompt-card-btn" data-query="Explain Big Data Analytics (23CAI107) Hadoop architecture">
                                     <div class="btn-icon">🧠</div>
                                     <div class="btn-text">
-                                        <strong>Concept Explainer</strong>
+                                        <strong>Big Data Concept Explainer</strong>
                                         <span>"Explain Big Data Hadoop architecture"</span>
                                     </div>
                                 </button>
@@ -252,7 +267,7 @@
                 <!-- Floating Chat Input Bar -->
                 <form class="chat-input-bar" id="chat-form">
                     <div class="input-wrapper">
-                        <input type="text" id="chat-input" placeholder="Ask your agents (e.g. 'Quiz me on Deep Learning' or 'Explain Quantum Tech')..." autocomplete="off">
+                        <input type="text" id="chat-input" placeholder="Ask your agents (e.g. 'Quiz me on Quantum Tech' or 'Explain CNN')..." autocomplete="off">
                         <button type="submit" class="send-action-btn" id="send-btn">
                             <span>Execute</span>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">

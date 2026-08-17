@@ -8,14 +8,13 @@ import { MultiAgentSystem } from './agents.js';
 
 class App {
     constructor() {
-        // Automatically sync student profile with latest Shaik Samreen Sufiya data
+        // Automatically sync student profile with strict 12 subjects
         const savedProfile = localStorage.getItem('college_super_agent_profile');
         if (savedProfile) {
             try {
                 this.studentProfile = JSON.parse(savedProfile);
-                if (this.studentProfile.name !== "Shaik Samreen Sufiya") {
-                    this.studentProfile.name = "Shaik Samreen Sufiya";
-                    this.studentProfile.major = "B.Tech CSE (AI)";
+                if (!this.studentProfile.attendance || this.studentProfile.attendance.length !== 12 || this.studentProfile.name !== "Shaik Samreen Sufiya") {
+                    this.studentProfile = JSON.parse(JSON.stringify(INITIAL_STUDENT_PROFILE));
                     localStorage.setItem('college_super_agent_profile', JSON.stringify(this.studentProfile));
                 }
             } catch(e) {
@@ -46,6 +45,7 @@ class App {
         this.renderExamRadar();
         this.renderTodaySchedule();
         this.initPredictorWidget();
+        this.initArenaToolbar();
 
         // Attach Event Listeners
         this.attachEventListeners();
@@ -81,6 +81,11 @@ class App {
         // Attendance Meter
         this.overallMeterFill = document.getElementById('overall-meter-fill');
         this.overallAttText = document.getElementById('overall-att-text');
+
+        // Arena elements
+        this.arenaSubjectSelect = document.getElementById('arena-subject-select');
+        this.arenaExplainBtn = document.getElementById('arena-explain-btn');
+        this.arenaQuizBtn = document.getElementById('arena-quiz-btn');
 
         // Modal Elements
         this.editProfileBtn = document.getElementById('edit-profile-btn');
@@ -164,6 +169,27 @@ class App {
         });
     }
 
+    initArenaToolbar() {
+        const att = this.studentProfile.attendance || [];
+        this.arenaSubjectSelect.innerHTML = att.map(a => `
+            <option value="${a.code}">${a.code} - ${a.subject}</option>
+        `).join('');
+
+        this.arenaExplainBtn.addEventListener('click', () => {
+            const code = this.arenaSubjectSelect.value;
+            const subj = att.find(a => a.code === code);
+            const query = `Explain ${subj ? subj.subject : code} (${code}) concepts and key formulas for MITS exam`;
+            this.handleUserQuery(query);
+        });
+
+        this.arenaQuizBtn.addEventListener('click', () => {
+            const code = this.arenaSubjectSelect.value;
+            const subj = att.find(a => a.code === code);
+            const query = `Quiz me on ${subj ? subj.subject : code} (${code})`;
+            this.handleUserQuery(query);
+        });
+    }
+
     /**
      * Profile Settings Modal Dialog Logic
      */
@@ -204,9 +230,10 @@ class App {
                 this.renderHeaderUserInfo();
                 this.renderAttendanceDashboard();
                 this.initPredictorWidget();
+                this.initArenaToolbar();
                 this.profileModal.classList.add('hidden');
 
-                this.appendAgentMessage("🔄 **Profile reset to default 12-subject attendance dataset.**");
+                this.appendAgentMessage("🔄 **Profile reset to default MITS 12-subject dataset.**");
             }
         });
 
@@ -219,7 +246,7 @@ class App {
     openProfileModal() {
         this.editName.value = this.studentProfile.name || "";
         this.editMajor.value = this.studentProfile.major || "";
-        this.editSemester.value = this.studentProfile.semester || 3;
+        this.editSemester.value = this.studentProfile.semester || 5;
         this.editTarget.value = this.studentProfile.targetAttendance || 75;
 
         // Populate Subjects List
@@ -273,7 +300,7 @@ class App {
                     attended,
                     total,
                     target: this.studentProfile.targetAttendance,
-                    professor: "Faculty"
+                    faculty: "Faculty"
                 });
             }
         });
@@ -293,17 +320,17 @@ class App {
         this.renderHeaderUserInfo();
         this.renderAttendanceDashboard();
         this.initPredictorWidget();
+        this.initArenaToolbar();
 
         this.profileModal.classList.add('hidden');
 
-        this.appendAgentMessage(`✅ **Profile & Attendance Details Updated!** Welcome, **${this.studentProfile.name}**. RAG Engine & agents re-indexed with your custom details.`);
+        this.appendAgentMessage(`✅ **Profile Updated!** Welcome, **${this.studentProfile.name}**. MITS RAG Engine & agents re-indexed.`);
     }
 
     renderHeaderUserInfo() {
         this.headerUserName.textContent = this.studentProfile.name;
         this.headerUserSubtext.textContent = `${this.studentProfile.major} • Sem ${this.studentProfile.semester}`;
         
-        // Initials avatar
         const parts = this.studentProfile.name.split(' ');
         const initials = parts.length >= 2 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : parts[0].substring(0, 2).toUpperCase();
         this.headerAvatarText.textContent = initials || "SS";
