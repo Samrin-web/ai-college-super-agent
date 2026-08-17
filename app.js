@@ -8,7 +8,18 @@ import { MultiAgentSystem } from './agents.js';
 
 class App {
     constructor() {
-        this.studentProfile = { ...INITIAL_STUDENT_PROFILE };
+        // Load custom saved profile from localStorage if exists
+        const savedProfile = localStorage.getItem('college_super_agent_profile');
+        if (savedProfile) {
+            try {
+                this.studentProfile = JSON.parse(savedProfile);
+            } catch(e) {
+                this.studentProfile = { ...INITIAL_STUDENT_PROFILE };
+            }
+        } else {
+            this.studentProfile = { ...INITIAL_STUDENT_PROFILE };
+        }
+
         this.ragEngine = new RAGEngine();
         this.multiAgentSystem = new MultiAgentSystem(this.studentProfile, this.ragEngine);
 
@@ -23,6 +34,7 @@ class App {
         this.bindElements();
         
         // Initial Renders
+        this.renderHeaderUserInfo();
         this.renderDocumentVault();
         this.renderAttendanceDashboard();
         this.renderExamRadar();
@@ -32,6 +44,7 @@ class App {
         // Attach Event Listeners
         this.attachEventListeners();
         this.initThemeSwitcher();
+        this.initProfileModal();
     }
 
     bindElements() {
@@ -45,6 +58,11 @@ class App {
         this.uploadZone = document.getElementById('upload-zone');
         this.fileInput = document.getElementById('file-input');
 
+        // Header User Info
+        this.headerUserName = document.getElementById('header-user-name');
+        this.headerUserSubtext = document.getElementById('header-user-subtext');
+        this.headerAvatarText = document.getElementById('header-avatar-text');
+
         // Predictor elements
         this.predictorSubjectSelect = document.getElementById('predictor-subject-select');
         this.attendSlider = document.getElementById('attend-slider');
@@ -57,6 +75,20 @@ class App {
         // Attendance Meter
         this.overallMeterFill = document.getElementById('overall-meter-fill');
         this.overallAttText = document.getElementById('overall-att-text');
+
+        // Modal Elements
+        this.editProfileBtn = document.getElementById('edit-profile-btn');
+        this.profileModal = document.getElementById('profile-modal');
+        this.modalCloseBtn = document.getElementById('modal-close-btn');
+        this.saveProfileBtn = document.getElementById('save-profile-btn');
+        this.resetProfileBtn = document.getElementById('reset-profile-btn');
+        this.addSubjBtn = document.getElementById('add-subj-btn');
+        this.subjectsEditorList = document.getElementById('subjects-editor-list');
+
+        this.editName = document.getElementById('edit-name');
+        this.editMajor = document.getElementById('edit-major');
+        this.editSemester = document.getElementById('edit-semester');
+        this.editTarget = document.getElementById('edit-target');
     }
 
     attachEventListeners() {
@@ -124,6 +156,150 @@ class App {
                 btn.classList.add('active');
             });
         });
+    }
+
+    /**
+     * Profile Settings Modal Dialog Logic
+     */
+    initProfileModal() {
+        this.editProfileBtn.addEventListener('click', () => {
+            this.openProfileModal();
+        });
+
+        this.modalCloseBtn.addEventListener('click', () => {
+            this.profileModal.classList.add('hidden');
+        });
+
+        // Modal Tab Switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetTab = btn.getAttribute('data-tab');
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+                btn.classList.add('active');
+                document.getElementById(targetTab).classList.add('active');
+            });
+        });
+
+        // Save Profile Button
+        this.saveProfileBtn.addEventListener('click', () => {
+            this.saveProfileFromModal();
+        });
+
+        // Reset Profile Button
+        this.resetProfileBtn.addEventListener('click', () => {
+            if (confirm("Reset profile data back to default B.Tech CSE sample dataset?")) {
+                localStorage.removeItem('college_super_agent_profile');
+                this.studentProfile = JSON.parse(JSON.stringify(INITIAL_STUDENT_PROFILE));
+                this.multiAgentSystem.studentProfile = this.studentProfile;
+                this.ragEngine.indexDocuments(this.studentProfile.documents, this.studentProfile);
+                
+                this.renderHeaderUserInfo();
+                this.renderAttendanceDashboard();
+                this.initPredictorWidget();
+                this.profileModal.classList.add('hidden');
+
+                this.appendAgentMessage("🔄 **Profile reset to default B.Tech CS sample dataset.**");
+            }
+        });
+
+        // Add Subject Row
+        this.addSubjBtn.addEventListener('click', () => {
+            this.appendSubjectEditRow({ code: "CS101", subject: "New Subject", attended: 10, total: 12 });
+        });
+    }
+
+    openProfileModal() {
+        this.editName.value = this.studentProfile.name || "";
+        this.editMajor.value = this.studentProfile.major || "";
+        this.editSemester.value = this.studentProfile.semester || 5;
+        this.editTarget.value = this.studentProfile.targetAttendance || 75;
+
+        // Populate Subjects List
+        this.subjectsEditorList.innerHTML = "";
+        (this.studentProfile.attendance || []).forEach(subj => {
+            this.appendSubjectEditRow(subj);
+        });
+
+        this.profileModal.classList.remove('hidden');
+    }
+
+    appendSubjectEditRow(subj) {
+        const row = document.createElement('div');
+        row.className = 'subj-edit-row';
+        row.innerHTML = `
+            <input type="text" class="glass-input subj-code" value="${subj.code}" placeholder="Code">
+            <input type="text" class="glass-input subj-title" value="${subj.subject}" placeholder="Subject Name">
+            <input type="number" class="glass-input subj-attended" value="${subj.attended}" placeholder="Attended" min="0">
+            <input type="number" class="glass-input subj-total" value="${subj.total}" placeholder="Total" min="1">
+            <button class="remove-subj-btn" title="Remove Subject">&times;</button>
+        `;
+
+        row.querySelector('.remove-subj-btn').addEventListener('click', () => {
+            row.remove();
+        });
+
+        this.subjectsEditorList.appendChild(row);
+    }
+
+    saveProfileFromModal() {
+        // Extract values
+        this.studentProfile.name = this.editName.value.trim() || "Student";
+        this.studentProfile.major = this.editMajor.value.trim() || "Degree Program";
+        this.studentProfile.semester = parseInt(this.editSemester.value, 10) || 1;
+        this.studentProfile.targetAttendance = parseInt(this.editTarget.value, 10) || 75;
+
+        // Extract subjects
+        const rows = this.subjectsEditorList.querySelectorAll('.subj-edit-row');
+        const updatedAttendance = [];
+
+        rows.forEach(r => {
+            const code = r.querySelector('.subj-code').value.trim();
+            const subject = r.querySelector('.subj-title').value.trim();
+            const attended = parseInt(r.querySelector('.subj-attended').value, 10) || 0;
+            const total = parseInt(r.querySelector('.subj-total').value, 10) || 1;
+
+            if (code && subject) {
+                updatedAttendance.push({
+                    code,
+                    subject,
+                    attended,
+                    total,
+                    target: this.studentProfile.targetAttendance,
+                    professor: "Faculty"
+                });
+            }
+        });
+
+        if (updatedAttendance.length > 0) {
+            this.studentProfile.attendance = updatedAttendance;
+        }
+
+        // Persist to localStorage
+        localStorage.setItem('college_super_agent_profile', JSON.stringify(this.studentProfile));
+
+        // Update Multi-Agent System & RAG Engine
+        this.multiAgentSystem.studentProfile = this.studentProfile;
+        this.ragEngine.indexDocuments(this.studentProfile.documents, this.studentProfile);
+
+        // Re-render UI
+        this.renderHeaderUserInfo();
+        this.renderAttendanceDashboard();
+        this.initPredictorWidget();
+
+        this.profileModal.classList.add('hidden');
+
+        this.appendAgentMessage(`✅ **Profile & Attendance Details Updated!** Welcome, **${this.studentProfile.name}**. RAG Engine & agents re-indexed with your custom details.`);
+    }
+
+    renderHeaderUserInfo() {
+        this.headerUserName.textContent = this.studentProfile.name;
+        this.headerUserSubtext.textContent = `${this.studentProfile.major} • Sem ${this.studentProfile.semester}`;
+        
+        // Initials avatar
+        const initials = this.studentProfile.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+        this.headerAvatarText.textContent = initials || "ST";
     }
 
     /**
@@ -248,6 +424,9 @@ class App {
             this.studentProfile.documents.push(newDoc);
         }
 
+        // Save updated docs to localStorage
+        localStorage.setItem('college_super_agent_profile', JSON.stringify(this.studentProfile));
+
         // Re-index RAG Engine
         this.ragEngine.indexDocuments(this.studentProfile.documents, this.studentProfile);
         this.renderDocumentVault();
@@ -268,7 +447,8 @@ class App {
             totalAttended += subj.attended;
             totalClasses += subj.total;
             const pct = ((subj.attended / subj.total) * 100).toFixed(1);
-            const isSafe = pct >= 75;
+            const target = this.studentProfile.targetAttendance || 75;
+            const isSafe = pct >= target;
 
             return `
                 <div class="subj-progress-item">
@@ -286,11 +466,11 @@ class App {
         const overallPct = totalClasses > 0 ? ((totalAttended / totalClasses) * 100).toFixed(1) : 0;
         this.overallAttText.textContent = `${overallPct}%`;
 
-        // Update Circular SVG Dashoffset (Circumference ~ 264)
+        const target = this.studentProfile.targetAttendance || 75;
         const offset = 264 - (264 * (overallPct / 100));
         if (this.overallMeterFill) {
             this.overallMeterFill.style.strokeDashoffset = offset;
-            this.overallMeterFill.style.stroke = overallPct >= 75 ? 'var(--agent-attendance)' : 'var(--agent-danger)';
+            this.overallMeterFill.style.stroke = overallPct >= target ? 'var(--agent-attendance)' : 'var(--agent-danger)';
         }
     }
 
@@ -323,7 +503,7 @@ class App {
         const container = document.getElementById('today-slots-list');
         const dayTag = document.getElementById('current-day-tag');
 
-        const mondaySchedule = this.studentProfile.timetable.find(t => t.day === "Monday");
+        const mondaySchedule = (this.studentProfile.timetable || []).find(t => t.day === "Monday");
         if (mondaySchedule) {
             dayTag.textContent = mondaySchedule.day;
             container.innerHTML = mondaySchedule.slots.map(slot => `
@@ -349,7 +529,7 @@ class App {
 
     updatePredictor() {
         const code = this.predictorSubjectSelect.value;
-        const subj = this.studentProfile.attendance.find(a => a.code === code);
+        const subj = (this.studentProfile.attendance || []).find(a => a.code === code);
         if (!subj) return;
 
         const futureAttend = parseInt(this.attendSlider.value, 10);
@@ -358,14 +538,15 @@ class App {
         const newAttended = subj.attended + futureAttend;
         const newTotal = subj.total + futureAttend + futureMiss;
 
+        const target = this.studentProfile.targetAttendance || 75;
         const newPct = ((newAttended / newTotal) * 100).toFixed(1);
-        const isSafe = newPct >= 75;
+        const isSafe = newPct >= target;
 
         this.predictedPct.textContent = `${newPct}%`;
         this.predictedPct.style.color = isSafe ? 'var(--agent-attendance)' : 'var(--agent-danger)';
         this.predictedStatus.textContent = isSafe 
             ? `✅ Target Met (${newAttended}/${newTotal} classes)` 
-            : `⚠️ Below 75% Target (${newAttended}/${newTotal} classes)`;
+            : `⚠️ Below ${target}% Target (${newAttended}/${newTotal} classes)`;
     }
 
     scrollToBottom() {
