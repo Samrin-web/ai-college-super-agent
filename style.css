@@ -13,10 +13,16 @@
     --border-glow-cyan: rgba(56, 189, 248, 0.4);
 
     --agent-coordinator: #38BDF8; /* Cyan */
-    --agent-attendance: #10B981;  /* Emerald */
+    --agent-attendance: #10B981;  /* Emerald Green */
     --agent-study: #8B5CF6;       /* Purple */
     --agent-exam: #F59E0B;        /* Amber */
     --agent-danger: #EF4444;      /* Crimson */
+
+    /* User Defined 4-Tier Attendance Colors */
+    --tier-green: #10B981;   /* 100% - 85% */
+    --tier-blue: #38BDF8;    /* 84% - 70% */
+    --tier-orange: #F97316;  /* 69% - 59% */
+    --tier-red: #EF4444;     /* 58% - 0% */
 
     --text-main: #F8FAFC;
     --text-secondary: #CBD5E1;
@@ -40,11 +46,16 @@
     --border-glass: rgba(236, 72, 153, 0.25);
     --border-glow-cyan: rgba(236, 72, 153, 0.45);
 
-    --agent-coordinator: #EC4899; /* Hot Pink */
-    --agent-attendance: #06B6D4;  /* Cyan */
-    --agent-study: #A855F7;       /* Violet */
-    --agent-exam: #F43F5E;        /* Rose */
+    --agent-coordinator: #EC4899;
+    --agent-attendance: #06B6D4;
+    --agent-study: #A855F7;
+    --agent-exam: #F43F5E;
     --agent-danger: #FF0055;
+
+    --tier-green: #10B981;
+    --tier-blue: #06B6D4;
+    --tier-orange: #F59E0B;
+    --tier-red: #FF0055;
 
     --text-main: #FDF4FF;
     --text-secondary: #E9D5FF;
@@ -68,11 +79,16 @@
     --border-glass: rgba(16, 185, 129, 0.25);
     --border-glow-cyan: rgba(16, 185, 129, 0.45);
 
-    --agent-coordinator: #10B981; /* Emerald */
-    --agent-attendance: #34D399;  /* Mint */
-    --agent-study: #06B6D4;       /* Cyan */
-    --agent-exam: #A3E635;        /* Lime */
+    --agent-coordinator: #10B981;
+    --agent-attendance: #34D399;
+    --agent-study: #06B6D4;
+    --agent-exam: #A3E635;
     --agent-danger: #F87171;
+
+    --tier-green: #34D399;
+    --tier-blue: #38BDF8;
+    --tier-orange: #F59E0B;
+    --tier-red: #F87171;
 
     --text-main: #ECFDF5;
     --text-secondary: #A7F3D0;
@@ -96,11 +112,16 @@
     --border-glass: rgba(0, 0, 0, 0.12);
     --border-glow-cyan: rgba(37, 99, 235, 0.35);
 
-    --agent-coordinator: #2563EB; /* Royal Blue */
-    --agent-attendance: #059669;  /* Emerald */
-    --agent-study: #7C3AED;       /* Violet */
-    --agent-exam: #D97706;        /* Amber */
+    --agent-coordinator: #2563EB;
+    --agent-attendance: #059669;
+    --agent-study: #7C3AED;
+    --agent-exam: #D97706;
     --agent-danger: #DC2626;
+
+    --tier-green: #059669;
+    --tier-blue: #2563EB;
+    --tier-orange: #D97706;
+    --tier-red: #DC2626;
 
     --text-main: #0F172A;
     --text-secondary: #475569;
@@ -113,6 +134,17 @@
 
     --user-msg-grad: linear-gradient(135deg, #2563EB, #7C3AED);
 }
+
+/* Tier Color Fill Utility Classes */
+.fill-green { background: var(--tier-green) !important; }
+.fill-blue { background: var(--tier-blue) !important; }
+.fill-orange { background: var(--tier-orange) !important; }
+.fill-red { background: var(--tier-red) !important; }
+
+.badge-green { background: rgba(16, 185, 129, 0.15); color: var(--tier-green); border: 1px solid rgba(16, 185, 129, 0.3); }
+.badge-blue { background: rgba(56, 189, 248, 0.15); color: var(--tier-blue); border: 1px solid rgba(56, 189, 248, 0.3); }
+.badge-orange { background: rgba(249, 115, 22, 0.15); color: var(--tier-orange); border: 1px solid rgba(249, 115, 22, 0.3); }
+.badge-red { background: rgba(239, 68, 68, 0.15); color: var(--tier-red); border: 1px solid rgba(239, 68, 68, 0.3); }
 
 /* Global Font Setup */
 :root {
@@ -1140,6 +1172,8 @@ input[type="range"] {
     display: flex;
     flex-direction: column;
     gap: 0.65rem;
+    max-height: 280px;
+    overflow-y: auto;
 }
 
 .subj-progress-item {
@@ -1151,7 +1185,7 @@ input[type="range"] {
 .subj-meta {
     display: flex;
     justify-content: space-between;
-    font-size: 0.75rem;
+    font-size: 0.73rem;
 }
 
 .subj-name { font-weight: 600; color: var(--text-main); }
@@ -1168,9 +1202,6 @@ input[type="range"] {
     height: 100%;
     border-radius: var(--radius-full);
 }
-
-.fill-safe { background: var(--agent-attendance); }
-.fill-risk { background: var(--agent-danger); }
 
 /* Exam List */
 .exam-items-wrapper {

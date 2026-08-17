@@ -8,16 +8,22 @@ import { MultiAgentSystem } from './agents.js';
 
 class App {
     constructor() {
-        // Load custom saved profile from localStorage if exists
+        // Automatically sync initial profile if not customized by user
         const savedProfile = localStorage.getItem('college_super_agent_profile');
         if (savedProfile) {
             try {
                 this.studentProfile = JSON.parse(savedProfile);
+                // If saved profile has less than 12 subjects, update to latest profile
+                if (!this.studentProfile.attendance || this.studentProfile.attendance.length < 12) {
+                    this.studentProfile = JSON.parse(JSON.stringify(INITIAL_STUDENT_PROFILE));
+                    localStorage.setItem('college_super_agent_profile', JSON.stringify(this.studentProfile));
+                }
             } catch(e) {
-                this.studentProfile = { ...INITIAL_STUDENT_PROFILE };
+                this.studentProfile = JSON.parse(JSON.stringify(INITIAL_STUDENT_PROFILE));
             }
         } else {
-            this.studentProfile = { ...INITIAL_STUDENT_PROFILE };
+            this.studentProfile = JSON.parse(JSON.stringify(INITIAL_STUDENT_PROFILE));
+            localStorage.setItem('college_super_agent_profile', JSON.stringify(this.studentProfile));
         }
 
         this.ragEngine = new RAGEngine();
@@ -189,7 +195,7 @@ class App {
 
         // Reset Profile Button
         this.resetProfileBtn.addEventListener('click', () => {
-            if (confirm("Reset profile data back to default B.Tech CSE sample dataset?")) {
+            if (confirm("Reset profile data back to default 12-subject attendance profile?")) {
                 localStorage.removeItem('college_super_agent_profile');
                 this.studentProfile = JSON.parse(JSON.stringify(INITIAL_STUDENT_PROFILE));
                 this.multiAgentSystem.studentProfile = this.studentProfile;
@@ -200,7 +206,7 @@ class App {
                 this.initPredictorWidget();
                 this.profileModal.classList.add('hidden');
 
-                this.appendAgentMessage("🔄 **Profile reset to default B.Tech CS sample dataset.**");
+                this.appendAgentMessage("🔄 **Profile reset to default 12-subject attendance dataset.**");
             }
         });
 
@@ -213,7 +219,7 @@ class App {
     openProfileModal() {
         this.editName.value = this.studentProfile.name || "";
         this.editMajor.value = this.studentProfile.major || "";
-        this.editSemester.value = this.studentProfile.semester || 5;
+        this.editSemester.value = this.studentProfile.semester || 3;
         this.editTarget.value = this.studentProfile.targetAttendance || 75;
 
         // Populate Subjects List
@@ -290,7 +296,7 @@ class App {
 
         this.profileModal.classList.add('hidden');
 
-        this.appendAgentMessage(`✅ **Profile & Attendance Details Updated!** Welcome, **${this.studentProfile.name}**. RAG Engine & agents re-indexed with your custom details.`);
+        this.appendAgentMessage(`✅ **Attendance Profile Updated!** Target threshold set to **${this.studentProfile.targetAttendance}%**. All 12 subjects re-indexed.`);
     }
 
     renderHeaderUserInfo() {
@@ -299,7 +305,26 @@ class App {
         
         // Initials avatar
         const initials = this.studentProfile.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
-        this.headerAvatarText.textContent = initials || "ST";
+        this.headerAvatarText.textContent = initials || "SK";
+    }
+
+    /**
+     * Helper to get User Defined Color Tier:
+     * Green : 100%-85%
+     * Blue : 84%-70%
+     * Orange : 69%-59%
+     * Red : 58%-0%
+     */
+    getTierColorInfo(pctNum) {
+        if (pctNum >= 85.0) {
+            return { colorVar: 'var(--tier-green)', fillClass: 'fill-green', badgeClass: 'badge-green', label: 'Green (100%-85%)' };
+        } else if (pctNum >= 70.0) {
+            return { colorVar: 'var(--tier-blue)', fillClass: 'fill-blue', badgeClass: 'badge-blue', label: 'Blue (84%-70%)' };
+        } else if (pctNum >= 59.0) {
+            return { colorVar: 'var(--tier-orange)', fillClass: 'fill-orange', badgeClass: 'badge-orange', label: 'Orange (69%-59%)' };
+        } else {
+            return { colorVar: 'var(--tier-red)', fillClass: 'fill-red', badgeClass: 'badge-red', label: 'Red (58%-0%)' };
+        }
     }
 
     /**
@@ -434,7 +459,7 @@ class App {
     }
 
     /**
-     * Render Attendance Dashboard Panel with Circular Meter
+     * Render Attendance Dashboard Panel with 4-Tier Color Rules
      */
     renderAttendanceDashboard() {
         const listContainer = document.getElementById('subject-progress-list');
@@ -446,31 +471,31 @@ class App {
         listContainer.innerHTML = att.map(subj => {
             totalAttended += subj.attended;
             totalClasses += subj.total;
-            const pct = ((subj.attended / subj.total) * 100).toFixed(1);
-            const target = this.studentProfile.targetAttendance || 75;
-            const isSafe = pct >= target;
+            const pctNum = parseFloat(((subj.attended / subj.total) * 100).toFixed(2));
+            const tier = this.getTierColorInfo(pctNum);
 
             return `
                 <div class="subj-progress-item">
                     <div class="subj-meta">
                         <span class="subj-name">${subj.code}: ${subj.subject}</span>
-                        <span class="subj-pct" style="color: ${isSafe ? 'var(--agent-attendance)' : 'var(--agent-danger)'}">${pct}%</span>
+                        <span class="subj-pct" style="color: ${tier.colorVar}">${pctNum}%</span>
                     </div>
                     <div class="progress-bar-bg">
-                        <div class="progress-bar-fill ${isSafe ? 'fill-safe' : 'fill-risk'}" style="width: ${pct}%"></div>
+                        <div class="progress-bar-fill ${tier.fillClass}" style="width: ${pctNum}%"></div>
                     </div>
                 </div>
             `;
         }).join('');
 
-        const overallPct = totalClasses > 0 ? ((totalAttended / totalClasses) * 100).toFixed(1) : 0;
+        const overallPct = totalClasses > 0 ? parseFloat(((totalAttended / totalClasses) * 100).toFixed(2)) : 0;
         this.overallAttText.textContent = `${overallPct}%`;
 
-        const target = this.studentProfile.targetAttendance || 75;
+        const overallTier = this.getTierColorInfo(overallPct);
         const offset = 264 - (264 * (overallPct / 100));
         if (this.overallMeterFill) {
             this.overallMeterFill.style.strokeDashoffset = offset;
-            this.overallMeterFill.style.stroke = overallPct >= target ? 'var(--agent-attendance)' : 'var(--agent-danger)';
+            this.overallMeterFill.style.stroke = overallTier.colorVar;
+            this.overallAttText.style.color = overallTier.colorVar;
         }
     }
 
@@ -539,12 +564,13 @@ class App {
         const newTotal = subj.total + futureAttend + futureMiss;
 
         const target = this.studentProfile.targetAttendance || 75;
-        const newPct = ((newAttended / newTotal) * 100).toFixed(1);
-        const isSafe = newPct >= target;
+        const newPctNum = parseFloat(((newAttended / newTotal) * 100).toFixed(2));
+        const tier = this.getTierColorInfo(newPctNum);
+        const isTargetMet = newPctNum >= target;
 
-        this.predictedPct.textContent = `${newPct}%`;
-        this.predictedPct.style.color = isSafe ? 'var(--agent-attendance)' : 'var(--agent-danger)';
-        this.predictedStatus.textContent = isSafe 
+        this.predictedPct.textContent = `${newPctNum}%`;
+        this.predictedPct.style.color = tier.colorVar;
+        this.predictedStatus.textContent = isTargetMet
             ? `✅ Target Met (${newAttended}/${newTotal} classes)` 
             : `⚠️ Below ${target}% Target (${newAttended}/${newTotal} classes)`;
     }

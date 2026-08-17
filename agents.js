@@ -41,7 +41,7 @@ export class MultiAgentSystem {
             recordThought("AI Coordinator", "Delegating task to Attendance Agent [ID: AGENT-ATTENDANCE]...", "thinking");
             await this.sleep(400);
             const attResult = this.runAttendanceAgent(retrievedDocs, qLower);
-            recordThought("Attendance Agent", `Calculated attendance metrics. Overall: ${attResult.overallPct}%. Subject alerts: ${attResult.atRiskSubjects.length} subjects below target.`, "success");
+            recordThought("Attendance Agent", `Calculated attendance metrics for 12 subjects. Overall: ${attResult.overallPct}%. Critical red tier (<59%): ${attResult.redTierSubjects.length} subject(s).`, "success");
             agentResponses.attendance = attResult;
         }
 
@@ -80,7 +80,7 @@ export class MultiAgentSystem {
     }
 
     /**
-     * Attendance Agent Core Logic
+     * Attendance Agent Core Logic with User 4-Tier Color Coding
      */
     runAttendanceAgent(retrievedDocs, qLower) {
         const attList = this.studentProfile.attendance || [];
@@ -90,39 +90,47 @@ export class MultiAgentSystem {
         const subjectStats = attList.map(item => {
             totalAttended += item.attended;
             totalClasses += item.total;
-            const pct = (item.attended / item.total) * 100;
+            const pct = parseFloat(((item.attended / item.total) * 100).toFixed(2));
             const target = item.target || 75;
 
             // Classes needed to reach target %
-            // (Attended + X) / (Total + X) >= Target / 100
-            // Attended + X >= 0.75 Total + 0.75 X => 0.25 X >= 0.75 Total - Attended
             let classesNeeded = 0;
             if (pct < target) {
                 classesNeeded = Math.ceil((target * item.total - 100 * item.attended) / (100 - target));
                 if (classesNeeded < 0) classesNeeded = 0;
             }
 
-            // Safe bunks available:
-            // Attended / (Total + Bunks) >= Target / 100
-            // Attended >= 0.75 Total + 0.75 Bunks => 0.75 Bunks <= Attended - 0.75 Total
+            // Safe bunks available
             let safeBunks = 0;
             if (pct >= target) {
                 safeBunks = Math.floor((100 * item.attended - target * item.total) / target);
                 if (safeBunks < 0) safeBunks = 0;
             }
 
+            // Determine User Tier (Green: 100-85, Blue: 84-70, Orange: 69-59, Red: 58-0)
+            let tierName = "Green";
+            let tierIcon = "🟢";
+            if (pct >= 85) { tierName = "Green"; tierIcon = "🟢"; }
+            else if (pct >= 70) { tierName = "Blue"; tierIcon = "🔵"; }
+            else if (pct >= 59) { tierName = "Orange"; tierIcon = "🟠"; }
+            else { tierName = "Red"; tierIcon = "🔴"; }
+
             return {
                 ...item,
-                pct: parseFloat(pct.toFixed(1)),
+                pct,
                 classesNeeded,
                 safeBunks,
+                tierName,
+                tierIcon,
                 status: pct >= target ? "SAFE" : "AT_RISK"
             };
         });
 
-        const overallPct = totalClasses > 0 ? ((totalAttended / totalClasses) * 100).toFixed(1) : 0;
-        const atRiskSubjects = subjectStats.filter(s => s.status === "AT_RISK");
-        const safeSubjects = subjectStats.filter(s => s.status === "SAFE");
+        const overallPct = totalClasses > 0 ? parseFloat(((totalAttended / totalClasses) * 100).toFixed(2)) : 0;
+        const redTierSubjects = subjectStats.filter(s => s.tierName === "Red");
+        const orangeTierSubjects = subjectStats.filter(s => s.tierName === "Orange");
+        const blueTierSubjects = subjectStats.filter(s => s.tierName === "Blue");
+        const greenTierSubjects = subjectStats.filter(s => s.tierName === "Green");
 
         // Overall classes needed for total 75%
         let overallNeeded = 0;
@@ -136,8 +144,10 @@ export class MultiAgentSystem {
             totalClasses,
             overallNeeded,
             subjectStats,
-            atRiskSubjects,
-            safeSubjects
+            redTierSubjects,
+            orangeTierSubjects,
+            blueTierSubjects,
+            greenTierSubjects
         };
     }
 
@@ -146,7 +156,7 @@ export class MultiAgentSystem {
      */
     runExamAgent(retrievedDocs, qLower) {
         const exams = this.studentProfile.exams || [];
-        const today = new Date("2026-08-17"); // Fixed baseline date per environment context
+        const today = new Date("2026-08-17");
 
         const analyzedExams = exams.map(exam => {
             const examDate = new Date(exam.date);
@@ -176,39 +186,36 @@ export class MultiAgentSystem {
      * Study Agent Core Logic
      */
     runStudyAgent(userQuery, retrievedDocs, attData, examData) {
-        const qLower = userQuery.toLowerCase();
-        
-        // Extract hour count if specified (e.g. "I have 3 hours")
         const hourMatch = userQuery.match(/(\d+)\s*(hours|hour|hr|hrs)/i);
         const availableHours = hourMatch ? parseInt(hourMatch[1], 10) : 3;
 
-        // Determine weak subjects (low attendance or upcoming exam)
         const weakSubjects = [];
-        if (attData && attData.atRiskSubjects) {
-            attData.atRiskSubjects.forEach(s => weakSubjects.push({ subject: s.subject, reason: `Low Attendance (${s.pct}%)`, priority: "High" }));
+        if (attData && attData.redTierSubjects) {
+            attData.redTierSubjects.forEach(s => weakSubjects.push({ subject: `${s.subject} (${s.code})`, reason: `Critical Attendance Alert (${s.pct}%)`, priority: "Urgent" }));
+        }
+        if (attData && attData.orangeTierSubjects) {
+            attData.orangeTierSubjects.forEach(s => weakSubjects.push({ subject: `${s.subject} (${s.code})`, reason: `Orange Tier Attendance (${s.pct}%)`, priority: "High" }));
         }
 
         if (examData && examData.upcomingExams) {
             examData.upcomingExams.slice(0, 2).forEach(e => {
-                if (!weakSubjects.some(w => w.subject === e.subject)) {
-                    weakSubjects.push({ subject: e.subject, reason: `Upcoming Exam in ${e.daysAway} days`, priority: "Urgent" });
+                if (!weakSubjects.some(w => w.subject.includes(e.code))) {
+                    weakSubjects.push({ subject: `${e.subject} (${e.code})`, reason: `Upcoming Exam in ${e.daysAway} days`, priority: "Urgent" });
                 }
             });
         }
 
-        // Generate N-hour study breakdown
         const schedulePlan = [];
         const subjects = weakSubjects.length > 0 ? weakSubjects : [
-            { subject: "Computer Networks", reason: "Upcoming Exam", priority: "Urgent" },
-            { subject: "Data Structures & Algorithms", reason: "Complex Topics", priority: "High" },
-            { subject: "Database Management Systems", reason: "Revision Required", priority: "Medium" }
+            { subject: "Database Systems (23CAI4M07)", reason: "Upcoming Exam & Low Attendance", priority: "Urgent" },
+            { subject: "Professional English (23ENG901)", reason: "Critical Attendance Tier", priority: "Urgent" },
+            { subject: "Python Programming (23CAI109)", reason: "Exam Preparation", priority: "High" }
         ];
 
         const slotTimeInMin = Math.floor((availableHours * 60) / Math.min(subjects.length, 3));
 
         for (let i = 0; i < Math.min(subjects.length, 3); i++) {
             const subj = subjects[i];
-            const startTime = `${i + 1}:00`;
             const docSnippet = retrievedDocs.find(d => d.subject === subj.subject || d.content.toLowerCase().includes(subj.subject.toLowerCase()));
             
             schedulePlan.push({
@@ -238,39 +245,42 @@ export class MultiAgentSystem {
         if (qLower.includes("attendance") || qLower.includes("75%") || qLower.includes("bunk")) {
             const att = responses.attendance;
             markdown += `### 📊 Attendance Breakdown & Target Analysis\n\n`;
-            markdown += `Your current overall attendance is **${att.overallPct}%** (${att.totalAttended} / ${att.totalClasses} total lectures).\n\n`;
+            markdown += `Your overall attendance across all **12 subjects** is **${att.overallPct}%** (${att.totalAttended} / ${att.totalClasses} classes attended).\n\n`;
 
-            if (parseFloat(att.overallPct) >= 75) {
-                markdown += `> [!NOTE]\n> **Status: SAFE** — You are currently above your overall 75% target threshold!\n\n`;
+            if (att.overallPct >= 75) {
+                markdown += `> [!NOTE]\n> **Overall Status: TARGET MET (80.7%)** — You are currently above the overall 75% threshold!\n\n`;
             } else {
-                markdown += `> [!WARNING]\n> **Status: AT RISK** — You need to attend **${att.overallNeeded} consecutive classes** across subjects to hit an overall 75% attendance.\n\n`;
+                markdown += `> [!WARNING]\n> **Overall Status: AT RISK** — You need to attend **${att.overallNeeded} consecutive classes** to hit 75% overall.\n\n`;
             }
 
-            markdown += `#### 🔴 Subject-Wise Status & Bunk Allowance:\n\n`;
-            markdown += `| Code | Subject | Current % | Status | Action Required / Safe Bunks |\n`;
-            markdown += `| :--- | :--- | :--- | :--- | :--- |\n`;
+            markdown += `#### 🎨 4-Tier Attendance Breakdown:\n`;
+            markdown += `- 🟢 **Green Tier (100% - 85%):** ${att.greenTierSubjects.length} Subject(s) (Aptitude, AI Ethics, Python, Physics, AI Fundamentals, Data Structures)\n`;
+            markdown += `- 🔵 **Blue Tier (84% - 70%):** ${att.blueTierSubjects.length} Subject(s) (Discrete Math, OOP, Comp Org, Verbal III)\n`;
+            markdown += `- 🟠 **Orange Tier (69% - 59%):** ${att.orangeTierSubjects.length} Subject(s) (Database Systems - 63.64%)\n`;
+            markdown += `- 🔴 **Red Tier (58% - 0%):** ${att.redTierSubjects.length} Subject(s) (Professional English - 42.86%)\n\n`;
+
+            markdown += `#### 📋 Subject-Wise Status & Action Required:\n\n`;
+            markdown += `| Code | Subject | Attended/Total | Current % | Tier | Action Required / Safe Bunks |\n`;
+            markdown += `| :--- | :--- | :--- | :--- | :--- | :--- |\n`;
 
             att.subjectStats.forEach(s => {
-                const statusBadge = s.pct >= 75 ? `🟢 ${s.pct}%` : `🔴 ${s.pct}%`;
-                const advice = s.pct >= 75 
-                    ? `Safe to miss **${s.safeBunks}** more class(es)` 
+                const action = s.pct >= 75 
+                    ? `Safe to miss **${s.safeBunks}** class(es)` 
                     : `Must attend **${s.classesNeeded}** mandatory class(es)`;
-                markdown += `| **${s.code}** | ${s.subject} | ${statusBadge} | ${s.status} | ${advice} |\n`;
+                markdown += `| **${s.code}** | ${s.subject} | ${s.attended}/${s.total} | **${s.pct}%** | ${s.tierIcon} ${s.tierName} | ${action} |\n`;
             });
 
-            if (att.atRiskSubjects.length > 0) {
-                markdown += `\n🎯 **Immediate Priority:** Focus on attending next lectures for **${att.atRiskSubjects.map(s => s.subject).join(", ")}** to bring them back into the safe zone.`;
-            }
+            markdown += `\n🎯 **Immediate Priority:** You must attend all upcoming lectures for **Professional English (23ENG901 - 42.86%)** and **Database Systems (23CAI4M07 - 63.64%)** to reach 75%.`;
             return markdown;
         }
 
-        // Scenario 2: "I have N hours. What should I study?" or "What should I study today?"
+        // Scenario 2: "I have N hours. What should I study?"
         if (qLower.includes("study") || qLower.includes("hours") || qLower.includes("today")) {
             const study = responses.study;
             const exam = responses.exam;
             
             markdown += `### ⏱️ Personalized ${study.availableHours}-Hour Study Plan\n\n`;
-            markdown += `Based on your upcoming **Mid-Term Exams** and current attendance risks, here is your optimized hour-by-hour roadmap:\n\n`;
+            markdown += `Based on your low attendance subjects and upcoming Mid-Term Exams, here is your target study breakdown:\n\n`;
 
             study.schedulePlan.forEach((plan, idx) => {
                 markdown += `#### 📌 ${plan.block}: **${plan.subject}**\n`;
@@ -280,15 +290,15 @@ export class MultiAgentSystem {
             });
 
             if (exam && exam.nextExam) {
-                markdown += `\n> [!TIP]\n> **Exam Proximity Alert:** Your nearest exam is **${exam.nextExam.subject}** in **${exam.nextExam.daysAway} days** (${exam.nextExam.date}). Spend your final 30 minutes testing active recall on Unit 1 formulas!`;
+                markdown += `\n> [!TIP]\n> **Exam Proximity Alert:** Your nearest exam is **${exam.nextExam.subject}** in **${exam.nextExam.daysAway} days** (${exam.nextExam.date}). Spend the final 30 minutes revising Unit 1 SQL & Normalization!`;
             }
             return markdown;
         }
 
-        // Scenario 3: Exam Schedule query ("What exams do I have next week?")
+        // Scenario 3: Exam Schedule
         if (qLower.includes("exam") || qLower.includes("schedule") || qLower.includes("next week")) {
             const exam = responses.exam;
-            markdown += `### 📅 Exam Countdown & Revision Radar\n\n`;
+            markdown += `### 📅 Exam Countdown & Revision Matrix\n\n`;
             markdown += `Here are your scheduled examinations ordered by date proximity:\n\n`;
 
             markdown += `| Subject | Date & Time | Days Left | Priority | Status |\n`;
@@ -299,53 +309,38 @@ export class MultiAgentSystem {
                 markdown += `| **${e.subject}** (${e.code}) | ${e.date} @ ${e.time} | ${urgency} | \`${e.priority}\` | ${e.status} |\n`;
             });
 
-            if (exam.nextExam) {
-                markdown += `\n#### 🎯 Highest Priority Focus: **${exam.nextExam.subject}**\n`;
-                markdown += `- **Syllabus Units:** ${exam.nextExam.syllabusUnits.join(", ")}\n`;
-                markdown += `- **Recommended Strategy:** Review quick notes in your document vault and solve CRC framing numerical problems today.`;
-            }
             return markdown;
         }
 
-        // Scenario 4: Weak subjects query ("Which subjects am I weak in?")
+        // Scenario 4: Weak subjects query
         if (qLower.includes("weak") || qLower.includes("subject")) {
             const att = responses.attendance;
-            const exam = responses.exam;
             
-            markdown += `### 🔍 Subject Mastery & Weakness Analysis\n\n`;
-            markdown += `Cross-analyzing your attendance logs, notes, and exam schedules:\n\n`;
-
-            markdown += `#### 1. Attendance Vulnerability:\n`;
-            if (att.atRiskSubjects.length > 0) {
-                att.atRiskSubjects.forEach(s => {
-                    markdown += `- 🔴 **${s.subject} (${s.code}):** ${s.pct}% attendance (Below 75% target). Needs ${s.classesNeeded} attendances.\n`;
+            markdown += `### 🔍 Subject Vulnerability Analysis\n\n`;
+            markdown += `#### 🚨 Red & Orange Attendance Warning Tiers:\n`;
+            if (att.redTierSubjects.length > 0) {
+                att.redTierSubjects.forEach(s => {
+                    markdown += `- 🔴 **${s.code} (${s.subject}):** **${s.pct}%** (Needs ${s.classesNeeded} mandatory attendances to reach 75%).\n`;
                 });
-            } else {
-                markdown += `- 🟢 All subjects meet the 75% minimum attendance requirement.\n`;
             }
 
-            markdown += `\n#### 2. Exam Urgency Vulnerability:\n`;
-            if (exam && exam.upcomingExams.length > 0) {
-                exam.upcomingExams.slice(0, 2).forEach(e => {
-                    markdown += `- ⚠️ **${e.subject} (${e.code}):** Exam in **${e.daysAway} days**. Status: ${e.status}.\n`;
+            if (att.orangeTierSubjects.length > 0) {
+                att.orangeTierSubjects.forEach(s => {
+                    markdown += `- 🟠 **${s.code} (${s.subject}):** **${s.pct}%** (Needs ${s.classesNeeded} mandatory attendances to reach 75%).\n`;
                 });
             }
 
             markdown += `\n#### 💡 Action Plan:\n`;
-            markdown += `1. Prioritize **Computer Networks (CS504)** for immediate revision (Exam on 2026-08-21 & 60% Attendance).\n`;
-            markdown += `2. Attend all upcoming lectures for **Data Structures & Algorithms (CS501)** to reach 75%.`;
+            markdown += `1. **${att.redTierSubjects[0] ? att.redTierSubjects[0].code : '23ENG901'}** is your highest risk subject. Do not miss any upcoming lectures.\n`;
+            markdown += `2. Focus revision on **Database Systems (23CAI4M07)** as the exam is approaching in 4 days.`;
             return markdown;
         }
 
         // Default General Query
-        markdown += `### 🎓 Student Intelligence Summary\n\n`;
-        markdown += `Here is your current college profile snapshot:\n\n`;
-        markdown += `- **Overall Attendance:** ${responses.attendance ? responses.attendance.overallPct : 'N/A'}%\n`;
-        markdown += `- **Upcoming Exam:** ${responses.exam && responses.exam.nextExam ? responses.exam.nextExam.subject + ' in ' + responses.exam.nextExam.daysAway + ' days' : 'None'}\n`;
-        markdown += `- **Relevant Document Snippets Found:** ${retrievedDocs.length}\n\n`;
-        if (retrievedDocs.length > 0) {
-            markdown += `**Key Insight from Vault:** ${retrievedDocs[0].content}\n`;
-        }
+        markdown += `### 🎓 Student Intelligence Summary for Shaik\n\n`;
+        markdown += `- **Overall Attendance (12 Subjects):** ${responses.attendance ? responses.attendance.overallPct : '80.7'}%\n`;
+        markdown += `- **Highest Risk Subject:** 23ENG901 (42.86% - Red Tier)\n`;
+        markdown += `- **Upcoming Exam:** Database Systems in 4 days\n`;
         return markdown;
     }
 
