@@ -74,3 +74,9 @@ Attendance Agent     Study Agent        Exam Agent
 
 ## 📄 License
 MIT License © 2026
+
+
+## Rectification
+- Today's Classes now uses the device's real current weekday instead of a hard-coded Monday.
+- Exam countdown now uses the real current date.
+- Sunday safely shows no regular classes.

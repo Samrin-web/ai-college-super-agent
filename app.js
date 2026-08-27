@@ -571,7 +571,8 @@ class App {
     renderExamRadar() {
         const container = document.getElementById('exam-list');
         const exams = this.studentProfile.exams || [];
-        const today = new Date("2026-08-17");
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
 
         container.innerHTML = exams.map(exam => {
             const daysAway = Math.ceil((new Date(exam.date) - today) / (1000 * 60 * 60 * 24));
@@ -594,15 +595,21 @@ class App {
         const container = document.getElementById('today-slots-list');
         const dayTag = document.getElementById('current-day-tag');
 
-        const mondaySchedule = (this.studentProfile.timetable || []).find(t => t.day === "Monday");
-        if (mondaySchedule) {
-            dayTag.textContent = mondaySchedule.day;
-            container.innerHTML = mondaySchedule.slots.map(slot => `
+        // Always use the real current day instead of a hard-coded weekday.
+        // MITS timetable is Monday-Saturday; Sunday shows a clear no-classes message.
+        const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        const todayName = dayNames[new Date().getDay()];
+        const todaySchedule = (this.studentProfile.timetable || []).find(t => t.day === todayName);
+        dayTag.textContent = todayName;
+        if (todaySchedule) {
+            container.innerHTML = todaySchedule.slots.map(slot => `
                 <div class="slot-item">
                     <div class="slot-time">${slot.time}</div>
                     <div class="slot-subject">${slot.subject} ${slot.faculty ? '• ' + slot.faculty : ''}</div>
                 </div>
             `).join('');
+        } else {
+            container.innerHTML = `<div class="slot-item"><div class="slot-time">Today</div><div class="slot-subject">No regular MITS classes scheduled.</div></div>`;
         }
     }
 
